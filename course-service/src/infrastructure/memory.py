@@ -1,7 +1,6 @@
-"""Single-process storage with serialized transactions and explicit commit."""
-
 import asyncio
 from copy import deepcopy
+from datetime import datetime
 from types import TracebackType
 from typing import Any, Self
 from uuid import UUID
@@ -53,6 +52,29 @@ class MemoryRepository[T: e.Entity]:
         del self._rows()[entity_id]
 
 
+class MemoryOutboxRepository(MemoryRepository[e.OutboxMessage]):
+    async def claim_next(
+        self, now: datetime, lease_until: datetime, token: UUID
+    ) -> e.OutboxMessage | None:
+        # The enclosing memory UoW holds the store lock through commit.
+        rows = [
+            row
+            for row in self._rows().values()
+            if row.published_at is None
+            and row.next_attempt_at <= now
+            and (row.lease_until is None or row.lease_until <= now)
+        ]
+        if not rows:
+            return None
+        row = min(rows, key=lambda item: (
+            item.next_attempt_at, item.created_at, item.id))
+        row.lease_until = lease_until
+        row.lease_token = token
+        row.attempts += 1
+        row.updated_at = now
+        return deepcopy(row)
+
+
 class MemoryUnitOfWork:
     def __init__(self, store: MemoryStore):
         self.store = store
@@ -75,7 +97,7 @@ class MemoryUnitOfWork:
         )
         self.reviews: MemoryRepository[e.Review] = MemoryRepository(
             self, "reviews")
-        self.outbox: MemoryRepository[e.OutboxMessage] = MemoryRepository(
+        self.outbox: MemoryOutboxRepository = MemoryOutboxRepository(
             self, "outbox")
         self.inbox: MemoryRepository[e.InboxMessage] = MemoryRepository(
             self, "inbox")

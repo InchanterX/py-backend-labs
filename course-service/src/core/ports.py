@@ -1,5 +1,4 @@
-"""Persistence ports; only UnitOfWork owns the transaction boundary."""
-
+from datetime import datetime
 from types import TracebackType
 from typing import Protocol, Self
 from uuid import UUID
@@ -15,6 +14,20 @@ class Repository[T: e.Entity](Protocol):
     async def remove(self, entity_id: UUID) -> None: ...
 
 
+class OutboxRepository(Repository[e.OutboxMessage], Protocol):
+    async def claim_next(
+        self, now: datetime, lease_until: datetime, token: UUID
+    ) -> e.OutboxMessage | None:
+        """Atomically select and reserve one due message within the UoW."""
+        ...
+
+
+class EventSender(Protocol):
+    async def send(self, message: e.OutboxMessage) -> None:
+        """Return only once the receiver has accepted the command."""
+        ...
+
+
 class UnitOfWork(Protocol):
     courses: Repository[e.Course]
     enrollments: Repository[e.Enrollment]
@@ -24,7 +37,7 @@ class UnitOfWork(Protocol):
     checks: Repository[e.CheckRun]
     similarities: Repository[e.SimilarityRun]
     reviews: Repository[e.Review]
-    outbox: Repository[e.OutboxMessage]
+    outbox: OutboxRepository
     inbox: Repository[e.InboxMessage]
     idempotency: Repository[e.IdempotencyRecord]
 

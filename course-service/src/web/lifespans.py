@@ -5,9 +5,12 @@ import httpx
 from fastapi import FastAPI
 
 from src.core.identity import CurrentUser, Role
+from src.core.services.outbox import OutboxProcessor
 from src.infrastructure.checks import HttpCheckResultClient
 from src.infrastructure.identity import KeycloakIdentityProvider, MockIdentityProvider
 from src.infrastructure.memory import MemoryStore, MemoryUnitOfWork
+from src.infrastructure.outbox import HttpEventSender
+from src.infrastructure.outbox_worker import OutboxRunner
 
 logger = logging.getLogger(__name__)
 
@@ -52,8 +55,34 @@ async def lifespan_app(app: FastAPI):
         else:
             app.state.identity_provider = KeycloakIdentityProvider(
                 settings, client)
+        runner = None
+        if config.outbox_enabled:
+            sender = HttpEventSender(
+                client,
+                str(config.checks_base_url),
+                str(config.similarity_base_url),
+                config.outbox_send_timeout_seconds,
+            )
+            processor = OutboxProcessor(
+                app.state.uow_factory,
+                sender,
+                lease_seconds=config.outbox_lease_seconds,
+                send_timeout_seconds=config.outbox_send_timeout_seconds,
+                retry_base_seconds=config.outbox_retry_base_seconds,
+                retry_max_seconds=config.outbox_retry_max_seconds,
+                transaction_timeout_seconds=config.transaction_timeout_seconds,
+            )
+            runner = OutboxRunner(
+                processor,
+                config.outbox_poll_interval_seconds,
+                config.outbox_shutdown_timeout_seconds,
+            )
+            runner.start()
+        app.state.outbox_runner = runner
         logger.debug("Lifespan course app startup")
         try:
             yield
         finally:
+            if runner is not None:
+                await runner.stop()
             logger.debug("Lifespan course app shutdown")

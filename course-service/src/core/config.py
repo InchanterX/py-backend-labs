@@ -76,6 +76,36 @@ class Settings(BaseSettings):
     checks_base_url: HttpUrl | None = None
     checks_timeout_seconds: float = Field(default=5, gt=0)
     checks_concurrency: int = Field(default=10, ge=1)
+    similarity_base_url: HttpUrl | None = None
+    outbox_enabled: bool = False
+    outbox_poll_interval_seconds: float = Field(
+        default=1, gt=0, allow_inf_nan=False)
+    outbox_lease_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
+    outbox_send_timeout_seconds: float = Field(
+        default=5, gt=0, allow_inf_nan=False)
+    outbox_shutdown_timeout_seconds: float = Field(
+        default=5, gt=0, allow_inf_nan=False)
+    outbox_retry_base_seconds: float = Field(
+        default=2, gt=0, allow_inf_nan=False)
+    outbox_retry_max_seconds: float = Field(
+        default=60, gt=0, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def check_outbox(self):
+        if self.outbox_retry_max_seconds < self.outbox_retry_base_seconds:
+            raise ValueError(
+                "OUTBOX_RETRY_MAX_SECONDS must be at least OUTBOX_RETRY_BASE_SECONDS")
+        if (
+            self.outbox_lease_seconds
+            <= self.outbox_send_timeout_seconds + self.transaction_timeout_seconds
+        ):
+            raise ValueError(
+                "OUTBOX_LEASE_SECONDS must exceed send and transaction timeouts combined"
+            )
+        if self.outbox_enabled and not (self.checks_base_url and self.similarity_base_url):
+            raise ValueError(
+                "Outbox requires CHECKS_BASE_URL and SIMILARITY_BASE_URL")
+        return self
 
     model_config = SettingsConfigDict(
         extra="allow",

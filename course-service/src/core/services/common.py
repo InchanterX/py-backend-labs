@@ -1,8 +1,6 @@
-import asyncio
 import hashlib
 import json
 from collections.abc import Awaitable, Callable
-from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Any
 from uuid import UUID, uuid4
@@ -12,6 +10,7 @@ from src.core.context import request_id
 from src.core.errors import DomainError
 from src.core.identity import CurrentUser, Role
 from src.core.ports import Repository, UnitOfWork, UnitOfWorkFactory
+from src.core.transactions import transaction
 
 
 def get_service_info():
@@ -32,8 +31,7 @@ def paginate(rows, page, fields=(), default="created_at", identity="id"):
         or parts[0] not in {"created_at", "updated_at", *fields}
         or parts[1] not in {"asc", "desc"}
     ):
-        raise DomainError(422, "VALIDATION_ERROR",
-                          "Invalid sort field or direction")
+        raise DomainError(422, "VALIDATION_ERROR", "Invalid sort field or direction")
     field, direction = parts
     ordered = sorted(
         rows,
@@ -41,7 +39,7 @@ def paginate(rows, page, fields=(), default="created_at", identity="id"):
         reverse=direction == "desc",
     )
     return {
-        "data": ordered[page.offset: page.offset + page.limit],
+        "data": ordered[page.offset : page.offset + page.limit],
         "pagination": {"offset": page.offset, "limit": page.limit, "total": len(rows)},
     }
 
@@ -59,23 +57,8 @@ class Service:
         self.user = user
         self.timeout = timeout
 
-    @asynccontextmanager
-    async def transaction(self):
-        uow = self.factory()
-        try:
-            await asyncio.wait_for(uow.__aenter__(), timeout=self.timeout)
-        except TimeoutError as exc:
-            raise DomainError(
-                409, "IDEMPOTENCY_IN_PROGRESS", "Transaction is busy; retry later"
-            ) from exc
-        try:
-            yield uow
-            await uow.commit()
-        except BaseException as exc:
-            await uow.__aexit__(type(exc), exc, exc.__traceback__)
-            raise
-        else:
-            await uow.__aexit__(None, None, None)
+    def transaction(self):
+        return transaction(self.factory, self.timeout)
 
     def role(self, *roles: Role) -> None:
         if not self.user.roles.intersection(roles):
@@ -126,8 +109,7 @@ class Service:
         create: Callable[[], Awaitable[Any]],
     ):
         digest = hashlib.sha256(
-            json.dumps(encode(body), sort_keys=True,
-                       separators=(",", ":")).encode()
+            json.dumps(encode(body), sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()
         matches = await uow.idempotency.find(
             actor_id=self.user.user_id, method="POST", path=path, key=key
@@ -151,8 +133,7 @@ class Service:
         return result
 
     async def queue(self, uow: UnitOfWork, aggregate_id: UUID, event_type: str, payload: dict):
-        message = e.OutboxMessage(
-            aggregate_id=aggregate_id, event_type=event_type, payload={})
+        message = e.OutboxMessage(aggregate_id=aggregate_id, event_type=event_type, payload={})
         message.payload = encode(
             {
                 "event_id": message.id,

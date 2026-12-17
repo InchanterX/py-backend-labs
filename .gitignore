@@ -409,5 +409,4 @@ task_scheduler_log.*
 .mypy_cache
 .env
 
-# Local development notes
 /course-service/docs/temp.md
