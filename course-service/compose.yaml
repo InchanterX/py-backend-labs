@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: course_service
+      POSTGRES_USER: course_service
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-course_service}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course_service -d course_service"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  postgres-test:
+    image: postgres:17
+    profiles: [test]
+    environment:
+      POSTGRES_DB: course_service_test
+      POSTGRES_USER: course_test
+      POSTGRES_PASSWORD: course_test
+    ports: ["127.0.0.1:5433:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course_test -d course_service_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  postgres-data:

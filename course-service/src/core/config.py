@@ -2,7 +2,7 @@ import functools
 from typing import Literal, final
 from uuid import UUID
 
-from pydantic import BaseModel, Field, HttpUrl, model_validator
+from pydantic import BaseModel, Field, HttpUrl, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 """
@@ -19,8 +19,8 @@ Always assigns to model_config variable of a class to setup its behaviors.
 - env_file=".env" - read vars from file (route determines from the program starting point)
 - env_file_encoding="utf-8" - files' encoding
 - env_nested_delimiter="__" - how to split nesting levels
-- extra="allow" - extra vars in .env will be added as attributes and won't cause a error
-    For instance: APP_TITLE=VALUE will be transformed to app.title
+- extra="ignore" - unrelated variables in .env are ignored.
+    APP__TITLE is mapped to app.title.
 """
 
 
@@ -70,6 +70,13 @@ class AuthSettings(BaseSettings):
 
 @final
 class Settings(BaseSettings):
+    database_url: SecretStr = SecretStr(
+        "postgresql+asyncpg://course_service:course_service@localhost:5432/course_service"
+    )
+    database_schema: str = Field(
+        default="public", pattern=r"^[a-z_][a-z0-9_]*$")
+    database_pool_size: int = Field(default=5, ge=1)
+    database_max_overflow: int = Field(default=5, ge=0)
     app: AppSettings = Field(default_factory=AppSettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)
     transaction_timeout_seconds: float = Field(default=5, gt=0)
@@ -92,6 +99,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def check_outbox(self):
+        from sqlalchemy.engine import make_url
+
+        if make_url(self.database_url.get_secret_value()).drivername != "postgresql+asyncpg":
+            raise ValueError("DATABASE_URL must use postgresql+asyncpg")
         if self.outbox_retry_max_seconds < self.outbox_retry_base_seconds:
             raise ValueError(
                 "OUTBOX_RETRY_MAX_SECONDS must be at least OUTBOX_RETRY_BASE_SECONDS")
@@ -108,7 +119,7 @@ class Settings(BaseSettings):
         return self
 
     model_config = SettingsConfigDict(
-        extra="allow",
+        extra="ignore",
         env_file=".env",
         env_nested_delimiter="__",
         env_file_encoding="utf-8",

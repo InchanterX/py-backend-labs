@@ -3,19 +3,20 @@ from dataclasses import replace
 from src.core import entities as e
 from src.core.errors import DomainError
 from src.core.identity import Role
-from src.core.services.common import Service, paginate, required
+from src.core.services.common import Service, query_page, required
 
 
 class AssignmentsService(Service):
     @staticmethod
     def dates(row):
         if row.date_end < row.date_start:
-            raise DomainError(422, "VALIDATION_ERROR",
-                              "date_end must not precede date_start")
+            raise DomainError(422, "VALIDATION_ERROR", "date_end must not precede date_start")
 
     async def create(self, data, key):
         async with self.transaction() as uow:
-            course = await required(uow.courses, data["course_id"], "COURSE_NOT_FOUND")
+            course = await required(
+                uow.courses, data["course_id"], "COURSE_NOT_FOUND", for_update=True
+            )
             self.manage(course)
 
             async def create():
@@ -32,16 +33,11 @@ class AssignmentsService(Service):
         self.role(Role.ADMIN, Role.PROFESSOR, Role.STUDENT)
         async with self.transaction() as uow:
             if course_id:
-                course = await required(uow.courses, course_id, "COURSE_NOT_FOUND")
+                course = await required(uow.courses, course_id, "COURSE_NOT_FOUND", for_update=True)
                 await self.view(uow, course)
-            rows = []
-            for row in await uow.assignments.find():
-                course = await required(uow.courses, row.course_id, "COURSE_NOT_FOUND")
-                if (course_id is None or row.course_id == course_id) and await self.sees(
-                    uow, course
-                ):
-                    rows.append(row)
-            return paginate(rows, page, ("title",))
+            return await query_page(
+                uow, "assignments", self.user, page, ("title",), course_id=course_id
+            )
 
     async def get(self, assignment_id):
         async with self.transaction() as uow:

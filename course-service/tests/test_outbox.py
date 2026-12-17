@@ -10,9 +10,9 @@ from pydantic import ValidationError
 from src.core.config import AuthSettings, Settings
 from src.core.entities import OutboxMessage
 from src.core.services.outbox import OutboxProcessor
-from src.infrastructure.memory import MemoryStore, MemoryUnitOfWork
 from src.infrastructure.outbox import HttpEventSender
 from src.infrastructure.outbox_worker import OutboxRunner
+from src.infrastructure.postgres.database import SqlUnitOfWork
 
 
 class Clock:
@@ -38,13 +38,11 @@ class Sender:
 
 
 @pytest.fixture
-def context():
-    store = MemoryStore()
+def context(database):
     clock = Clock()
     sender = Sender()
 
-    def factory():
-        return MemoryUnitOfWork(store)
+    factory = database
 
     processor = OutboxProcessor(
         factory, sender, clock=clock, jitter=lambda low, high: high)
@@ -171,7 +169,7 @@ async def test_expired_lease_fences_old_owner(context):
 async def test_ack_commit_failure_redelivers_same_event(context, monkeypatch):
     factory, clock, sender, processor = context
     event = await enqueue(factory, clock)
-    original_commit = MemoryUnitOfWork.commit
+    original_commit = SqlUnitOfWork.commit
     fail = False
     effects = set()
 
@@ -190,7 +188,7 @@ async def test_ack_commit_failure_redelivers_same_event(context, monkeypatch):
             raise RuntimeError("ack write failure")
         await original_commit(uow)
 
-    monkeypatch.setattr(MemoryUnitOfWork, "commit", commit)
+    monkeypatch.setattr(SqlUnitOfWork, "commit", commit)
     processor.sender = Receiver()
     with pytest.raises(RuntimeError, match="ack write failure"):
         await processor.run_once()
@@ -402,6 +400,8 @@ def test_lifespan_starts_and_stops_runner(settings):
     from src.web.routers import ROUTERS
 
     settings = Settings(
+        database_url=settings.database_url,
+        database_schema=settings.database_schema,
         auth=settings.auth,
         outbox_enabled=True,
         checks_base_url="https://checks.test",
@@ -454,6 +454,8 @@ def test_http_submission_is_dispatched_automatically(settings, monkeypatch):
 
     monkeypatch.setattr("src.web.lifespans.httpx.AsyncClient", http_client)
     config = Settings(
+        database_url=settings.database_url,
+        database_schema=settings.database_schema,
         auth=settings.auth,
         outbox_enabled=True,
         checks_base_url="https://checks.test",

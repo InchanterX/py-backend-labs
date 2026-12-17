@@ -1,7 +1,7 @@
 from src.core import entities as e
 from src.core.errors import DomainError
 from src.core.identity import Role
-from src.core.services.common import Service, paginate
+from src.core.services.common import Service, query_page
 
 
 class SubmissionsService(Service):
@@ -9,7 +9,9 @@ class SubmissionsService(Service):
         self.role(Role.STUDENT)
         async with self.transaction() as uow:
             assignment, course = await self.assignment(uow, data["assignment_id"])
-            if not await uow.enrollments.find(course_id=course.id, student_id=self.user.user_id):
+            if not await uow.enrollments.find(
+                course_id=course.id, student_id=self.user.user_id, for_update=True
+            ):
                 raise DomainError(403, "FORBIDDEN_NOT_COURSE_MEMBER")
 
             async def create():
@@ -58,18 +60,16 @@ class SubmissionsService(Service):
             if assignment_id:
                 _, course = await self.assignment(uow, assignment_id)
                 await self.view(uow, course)
-            rows = []
-            for row in await uow.submissions.find():
-                if (assignment_id and row.assignment_id != assignment_id) or (
-                    student_id and row.student_id != student_id
-                ):
-                    continue
-                _, course = await self.assignment(uow, row.assignment_id)
-                if self.manages(course) or (
-                    row.student_id == self.user.user_id and await self.sees(uow, course)
-                ):
-                    rows.append(row)
-            return paginate(rows, page, ("submitted_at",), default="submitted_at")
+            return await query_page(
+                uow,
+                "submissions",
+                self.user,
+                page,
+                ("submitted_at",),
+                default="submitted_at",
+                assignment_id=assignment_id,
+                student_id=student_id,
+            )
 
     async def artifacts(self, submission_id):
         async with self.transaction() as uow:

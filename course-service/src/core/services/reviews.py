@@ -1,6 +1,6 @@
 from src.core import entities as e
 from src.core.errors import DomainError
-from src.core.services.common import Service, paginate, required
+from src.core.services.common import Service, query_page, required
 
 
 class ReviewsService(Service):
@@ -24,7 +24,7 @@ class ReviewsService(Service):
     async def list(self, submission_id, page):
         async with self.transaction() as uow:
             await self.submission(uow, submission_id)
-            return paginate(await uow.reviews.find(submission_id=submission_id), page)
+            return await query_page(uow, "reviews", self.user, page, submission_id=submission_id)
 
     async def get(self, submission_id, review_id):
         async with self.transaction() as uow:

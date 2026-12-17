@@ -89,3 +89,7 @@ class RequestContextMiddleware:
             await error(scope, receive, send_with_id)
         finally:
             request_id.reset(token)
+
+
+async def storage_error(request: Request, exc: Exception):
+    return response(request, 409, "CONFLICT", "Database constraint conflict")

@@ -3,7 +3,7 @@ from uuid import UUID
 from src.core import entities as e
 from src.core.errors import DomainError
 from src.core.identity import Role
-from src.core.services.common import Service, paginate, required
+from src.core.services.common import Service, query_page, required
 
 
 class CoursesService(Service):
@@ -24,22 +24,17 @@ class CoursesService(Service):
     async def list(self, page, status=None):
         self.role(Role.ADMIN, Role.PROFESSOR, Role.STUDENT)
         async with self.transaction() as uow:
-            rows = [
-                r
-                for r in await uow.courses.find()
-                if (status is None or r.status == status) and await self.sees(uow, r)
-            ]
-            return paginate(rows, page, ("title",))
+            return await query_page(uow, "courses", self.user, page, ("title",), status=status)
 
     async def get(self, course_id):
         async with self.transaction() as uow:
-            row = await required(uow.courses, course_id, "COURSE_NOT_FOUND")
+            row = await required(uow.courses, course_id, "COURSE_NOT_FOUND", for_update=True)
             await self.view(uow, row)
             return row
 
     async def update(self, course_id, data):
         async with self.transaction() as uow:
-            row = await required(uow.courses, course_id, "COURSE_NOT_FOUND")
+            row = await required(uow.courses, course_id, "COURSE_NOT_FOUND", for_update=True)
             self.manage(row)
             if "teacher_id" in data:
                 self.role(Role.ADMIN)
@@ -58,7 +53,7 @@ class CoursesService(Service):
     async def delete(self, course_id):
         self.role(Role.ADMIN)
         async with self.transaction() as uow:
-            row = await required(uow.courses, course_id, "COURSE_NOT_FOUND")
+            row = await required(uow.courses, course_id, "COURSE_NOT_FOUND", for_update=True)
             if await uow.assignments.find(course_id=row.id) or await uow.enrollments.find(
                 course_id=row.id
             ):

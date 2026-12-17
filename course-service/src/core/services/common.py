@@ -23,29 +23,10 @@ def encode(value: Any) -> Any:
     return json.loads(json.dumps(value, default=str, sort_keys=True, allow_nan=False))
 
 
-def paginate(rows, page, fields=(), default="created_at", identity="id"):
-    order = page.sort or f"{default}:desc"
-    parts = order.split(":")
-    if (
-        len(parts) != 2
-        or parts[0] not in {"created_at", "updated_at", *fields}
-        or parts[1] not in {"asc", "desc"}
-    ):
-        raise DomainError(422, "VALIDATION_ERROR", "Invalid sort field or direction")
-    field, direction = parts
-    ordered = sorted(
-        rows,
-        key=lambda row: (getattr(row, field), getattr(row, identity)),
-        reverse=direction == "desc",
-    )
-    return {
-        "data": ordered[page.offset : page.offset + page.limit],
-        "pagination": {"offset": page.offset, "limit": page.limit, "total": len(rows)},
-    }
-
-
-async def required[T: e.Entity](repo: Repository[T], entity_id: UUID, code: str) -> T:
-    row = await repo.get(entity_id)
+async def required[T: e.Entity](
+    repo: Repository[T], entity_id: UUID, code: str, *, for_update: bool = False
+) -> T:
+    row = await repo.get(entity_id, for_update=for_update)
     if row is None:
         raise DomainError(404, code)
     return row
@@ -86,7 +67,12 @@ class Service:
 
     async def assignment(self, uow: UnitOfWork, assignment_id: UUID):
         assignment = await required(uow.assignments, assignment_id, "ASSIGNMENT_NOT_FOUND")
-        course = await required(uow.courses, assignment.course_id, "COURSE_NOT_FOUND")
+        course = await required(
+            uow.courses, assignment.course_id, "COURSE_NOT_FOUND", for_update=True
+        )
+        assignment = await required(
+            uow.assignments, assignment_id, "ASSIGNMENT_NOT_FOUND", for_update=True
+        )
         return assignment, course
 
     async def submission(self, uow: UnitOfWork, submission_id: UUID, manage=False):
@@ -109,8 +95,10 @@ class Service:
         create: Callable[[], Awaitable[Any]],
     ):
         digest = hashlib.sha256(
-            json.dumps(encode(body), sort_keys=True, separators=(",", ":")).encode()
+            json.dumps(encode(body), sort_keys=True,
+                       separators=(",", ":")).encode()
         ).hexdigest()
+        await uow.lock(f"idempotency:{self.user.user_id}:POST:{path}:{key}")
         matches = await uow.idempotency.find(
             actor_id=self.user.user_id, method="POST", path=path, key=key
         )
@@ -133,7 +121,8 @@ class Service:
         return result
 
     async def queue(self, uow: UnitOfWork, aggregate_id: UUID, event_type: str, payload: dict):
-        message = e.OutboxMessage(aggregate_id=aggregate_id, event_type=event_type, payload={})
+        message = e.OutboxMessage(
+            aggregate_id=aggregate_id, event_type=event_type, payload={})
         message.payload = encode(
             {
                 "event_id": message.id,
@@ -146,3 +135,17 @@ class Service:
             }
         )
         await uow.outbox.add(message)
+
+
+async def query_page(uow, resource, user, page, fields=(), default="created_at", **filters):
+    parts = (page.sort or f"{default}:desc").split(":")
+    if (
+        len(parts) != 2
+        or parts[0] not in {"created_at", "updated_at", *fields}
+        or parts[1] not in {"asc", "desc"}
+    ):
+        raise DomainError(422, "VALIDATION_ERROR",
+                          "Invalid sort field or direction")
+    return await uow.pages.fetch(
+        resource, user, page.offset, page.limit, parts[0], parts[1] == "desc", filters
+    )

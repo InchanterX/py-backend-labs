@@ -1,7 +1,7 @@
 from src.core import entities as e
 from src.core.errors import DomainError
 from src.core.identity import Role
-from src.core.services.common import Service, paginate, required
+from src.core.services.common import Service, query_page, required
 
 
 class SimilaritiesService(Service):
@@ -69,11 +69,6 @@ class SimilaritiesService(Service):
             if assignment_id:
                 _, course = await self.assignment(uow, assignment_id)
                 self.manage(course)
-            rows = []
-            for row in await uow.similarities.find():
-                _, course = await self.assignment(uow, row.assignment_id)
-                if (assignment_id is None or row.assignment_id == assignment_id) and self.manages(
-                    course
-                ):
-                    rows.append(row)
-            return paginate(rows, page)
+            return await query_page(
+                uow, "similarities", self.user, page, assignment_id=assignment_id
+            )

@@ -8,9 +8,9 @@ from src.core.identity import CurrentUser, Role
 from src.core.services.outbox import OutboxProcessor
 from src.infrastructure.checks import HttpCheckResultClient
 from src.infrastructure.identity import KeycloakIdentityProvider, MockIdentityProvider
-from src.infrastructure.memory import MemoryStore, MemoryUnitOfWork
 from src.infrastructure.outbox import HttpEventSender
 from src.infrastructure.outbox_worker import OutboxRunner
+from src.infrastructure.postgres.database import Database
 
 logger = logging.getLogger(__name__)
 
@@ -33,8 +33,16 @@ async def lifespan_service_router(app: FastAPI):
 @asynccontextmanager
 async def lifespan_app(app: FastAPI):
     settings = app.state.settings.auth
-    store = MemoryStore()
-    app.state.uow_factory = lambda: MemoryUnitOfWork(store)
+    config = app.state.settings
+    database = Database(
+        config.database_url.get_secret_value(),
+        schema=config.database_schema,
+        pool_size=config.database_pool_size,
+        max_overflow=config.database_max_overflow,
+        lock_timeout_seconds=config.transaction_timeout_seconds,
+    )
+    app.state.uow_factory = database
+    app.state.database = database
     async with httpx.AsyncClient(
         timeout=settings.timeout_seconds, follow_redirects=False
     ) as client:
@@ -83,6 +91,9 @@ async def lifespan_app(app: FastAPI):
         try:
             yield
         finally:
-            if runner is not None:
-                await runner.stop()
+            try:
+                if runner is not None:
+                    await runner.stop()
+            finally:
+                await database.close()
             logger.debug("Lifespan course app shutdown")

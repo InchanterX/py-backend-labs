@@ -1,14 +1,14 @@
 from src.core import entities as e
 from src.core.errors import DomainError
 from src.core.ports import CheckResultClient
-from src.core.services.common import Service, paginate, required
+from src.core.services.common import Service, query_page, required
 
 
 class ChecksService(Service):
     async def list(self, submission_id, page):
         async with self.transaction() as uow:
             await self.submission(uow, submission_id)
-            return paginate(await uow.checks.find(submission_id=submission_id), page)
+            return await query_page(uow, "checks", self.user, page, submission_id=submission_id)
 
     async def retry(self, submission_id, key):
         async with self.transaction() as uow:
@@ -60,6 +60,7 @@ class ChecksService(Service):
         async with self.transaction() as uow:
             run = await required(uow.checks, run_id, "RUN_NOT_FOUND")
             submission, _, _ = await self.submission(uow, run.submission_id, manage=True)
+            run = await required(uow.checks, run_id, "RUN_NOT_FOUND", for_update=True)
             status = data.get("status")
             if status not in {"PROCESSING", "COMPLETED", "FAILED"}:
                 raise DomainError(502, "UPSTREAM_INVALID_RESPONSE")
@@ -73,8 +74,7 @@ class ChecksService(Service):
                 if incoming["submission_id"] != submission.id:
                     raise DomainError(502, "UPSTREAM_INVALID_RESPONSE")
                 if snapshot and any(getattr(snapshot, k) != v for k, v in incoming.items()):
-                    raise DomainError(409, "EVENT_CONFLICT",
-                                      "Snapshot is immutable")
+                    raise DomainError(409, "EVENT_CONFLICT", "Snapshot is immutable")
                 if not snapshot:
                     if terminal:
                         raise DomainError(409, "EVENT_CONFLICT")

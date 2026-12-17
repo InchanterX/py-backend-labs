@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1850" viewBox="0 0 1680 1850">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker></defs>
+<rect width="1680" height="1850" fill="#f8fafc"/>
+<text x="40" y="40" font-family="sans-serif" font-size="25" font-weight="bold">Course Service — PostgreSQL ER diagram</text>
+<text x="40" y="75" font-family="sans-serif" font-size="15">Arrows: child FK → parent PK (N:1); snapshots → submissions: 0..1:1. User UUIDs refer to Keycloak.</text>
+<path d="M285,540 L285,518 L285,435" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M835,110 L835,88 L285,435" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M285,970 L285,948 L285,865" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M835,540 L835,518 L285,865" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1385,540 L1385,518 L835,865" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1385,970 L1385,948 L835,865" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M835,970 L835,948 L835,865" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M835,970 L835,948 L1385,1295" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M285,1400 L285,1378 L285,1295" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M285,1400 L285,1378 L1385,1295" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="110" width="500" height="175" rx="8" fill="white" stroke="#334155"/>
+<rect x="40" y="110" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="52" y="132" font-family="sans-serif" font-size="18" font-weight="bold">courses</text>
+<text x="52" y="161" font-family="monospace" font-size="13">teacher_id: CHAR(32)</text>
+<text x="52" y="180" font-family="monospace" font-size="13">title: VARCHAR(255)</text>
+<text x="52" y="199" font-family="monospace" font-size="13">description: TEXT NULL</text>
+<text x="52" y="218" font-family="monospace" font-size="13">status: VARCHAR(16)</text>
+<text x="52" y="237" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="52" y="256" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="52" y="275" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="590" y="110" width="500" height="137" rx="8" fill="white" stroke="#334155"/>
+<rect x="590" y="110" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="602" y="132" font-family="sans-serif" font-size="18" font-weight="bold">enrollments</text>
+<text x="602" y="161" font-family="monospace" font-size="13">FK course_id: CHAR(32)</text>
+<text x="602" y="180" font-family="monospace" font-size="13">student_id: CHAR(32)</text>
+<text x="602" y="199" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="602" y="218" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="602" y="237" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="1140" y="110" width="500" height="232" rx="8" fill="white" stroke="#334155"/>
+<rect x="1140" y="110" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="1152" y="132" font-family="sans-serif" font-size="18" font-weight="bold">idempotency</text>
+<text x="1152" y="161" font-family="monospace" font-size="13">actor_id: CHAR(32)</text>
+<text x="1152" y="180" font-family="monospace" font-size="13">method: VARCHAR(16)</text>
+<text x="1152" y="199" font-family="monospace" font-size="13">path: VARCHAR(512)</text>
+<text x="1152" y="218" font-family="monospace" font-size="13">key: CHAR(32)</text>
+<text x="1152" y="237" font-family="monospace" font-size="13">request_hash: VARCHAR(64)</text>
+<text x="1152" y="256" font-family="monospace" font-size="13">response_status: INTEGER</text>
+<text x="1152" y="275" font-family="monospace" font-size="13">response_body: JSONB</text>
+<text x="1152" y="294" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="1152" y="313" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="1152" y="332" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="40" y="540" width="500" height="232" rx="8" fill="white" stroke="#334155"/>
+<rect x="40" y="540" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="52" y="562" font-family="sans-serif" font-size="18" font-weight="bold">assignments</text>
+<text x="52" y="591" font-family="monospace" font-size="13">FK course_id: CHAR(32)</text>
+<text x="52" y="610" font-family="monospace" font-size="13">title: TEXT</text>
+<text x="52" y="629" font-family="monospace" font-size="13">description: TEXT NULL</text>
+<text x="52" y="648" font-family="monospace" font-size="13">submit_limit: INTEGER</text>
+<text x="52" y="667" font-family="monospace" font-size="13">date_start: DATE</text>
+<text x="52" y="686" font-family="monospace" font-size="13">date_end: DATE</text>
+<text x="52" y="705" font-family="monospace" font-size="13">materials_url: TEXT NULL</text>
+<text x="52" y="724" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="52" y="743" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="52" y="762" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="590" y="540" width="500" height="213" rx="8" fill="white" stroke="#334155"/>
+<rect x="590" y="540" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="602" y="562" font-family="sans-serif" font-size="18" font-weight="bold">submissions</text>
+<text x="602" y="591" font-family="monospace" font-size="13">FK assignment_id: CHAR(32)</text>
+<text x="602" y="610" font-family="monospace" font-size="13">student_id: CHAR(32)</text>
+<text x="602" y="629" font-family="monospace" font-size="13">attempt_no: INTEGER</text>
+<text x="602" y="648" font-family="monospace" font-size="13">repository_url: TEXT</text>
+<text x="602" y="667" font-family="monospace" font-size="13">submitted_at: DATETIME</text>
+<text x="602" y="686" font-family="monospace" font-size="13">status: VARCHAR(16)</text>
+<text x="602" y="705" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="602" y="724" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="602" y="743" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="1140" y="540" width="500" height="175" rx="8" fill="white" stroke="#334155"/>
+<rect x="1140" y="540" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="1152" y="562" font-family="sans-serif" font-size="18" font-weight="bold">reviews</text>
+<text x="1152" y="591" font-family="monospace" font-size="13">FK submission_id: CHAR(32)</text>
+<text x="1152" y="610" font-family="monospace" font-size="13">author_id: CHAR(32)</text>
+<text x="1152" y="629" font-family="monospace" font-size="13">feedback: TEXT</text>
+<text x="1152" y="648" font-family="monospace" font-size="13">mark: FLOAT</text>
+<text x="1152" y="667" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="1152" y="686" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="1152" y="705" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="40" y="970" width="500" height="175" rx="8" fill="white" stroke="#334155"/>
+<rect x="40" y="970" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="52" y="992" font-family="sans-serif" font-size="18" font-weight="bold">similarities</text>
+<text x="52" y="1021" font-family="monospace" font-size="13">FK assignment_id: CHAR(32)</text>
+<text x="52" y="1040" font-family="monospace" font-size="13">status: VARCHAR(16)</text>
+<text x="52" y="1059" font-family="monospace" font-size="13">result: JSONB NULL</text>
+<text x="52" y="1078" font-family="monospace" font-size="13">artifacts_url: TEXT NULL</text>
+<text x="52" y="1097" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="52" y="1116" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="52" y="1135" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="590" y="970" width="500" height="194" rx="8" fill="white" stroke="#334155"/>
+<rect x="590" y="970" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="602" y="992" font-family="sans-serif" font-size="18" font-weight="bold">checks</text>
+<text x="602" y="1021" font-family="monospace" font-size="13">FK submission_id: CHAR(32)</text>
+<text x="602" y="1040" font-family="monospace" font-size="13">FK snapshot_id: CHAR(32) NULL</text>
+<text x="602" y="1059" font-family="monospace" font-size="13">status: VARCHAR(16)</text>
+<text x="602" y="1078" font-family="monospace" font-size="13">result: JSONB NULL</text>
+<text x="602" y="1097" font-family="monospace" font-size="13">artifacts_url: TEXT NULL</text>
+<text x="602" y="1116" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="602" y="1135" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="602" y="1154" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="1140" y="970" width="500" height="175" rx="8" fill="white" stroke="#334155"/>
+<rect x="1140" y="970" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="1152" y="992" font-family="sans-serif" font-size="18" font-weight="bold">snapshots</text>
+<text x="1152" y="1021" font-family="monospace" font-size="13">FK UQ submission_id: CHAR(32)</text>
+<text x="1152" y="1040" font-family="monospace" font-size="13">storage_url: TEXT</text>
+<text x="1152" y="1059" font-family="monospace" font-size="13">commit_sha: TEXT</text>
+<text x="1152" y="1078" font-family="monospace" font-size="13">checksum: TEXT</text>
+<text x="1152" y="1097" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="1152" y="1116" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="1152" y="1135" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="40" y="1400" width="500" height="99" rx="8" fill="white" stroke="#334155"/>
+<rect x="40" y="1400" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="52" y="1422" font-family="sans-serif" font-size="18" font-weight="bold">similarity_run_snapshots</text>
+<text x="52" y="1451" font-family="monospace" font-size="13">PK FK similarity_run_id: CHAR(32)</text>
+<text x="52" y="1470" font-family="monospace" font-size="13">PK FK snapshot_id: CHAR(32)</text>
+<text x="52" y="1489" font-family="monospace" font-size="13">position: INTEGER</text>
+<rect x="590" y="1400" width="500" height="270" rx="8" fill="white" stroke="#334155"/>
+<rect x="590" y="1400" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="602" y="1422" font-family="sans-serif" font-size="18" font-weight="bold">outbox</text>
+<text x="602" y="1451" font-family="monospace" font-size="13">aggregate_id: CHAR(32)</text>
+<text x="602" y="1470" font-family="monospace" font-size="13">event_type: VARCHAR(64)</text>
+<text x="602" y="1489" font-family="monospace" font-size="13">payload: JSONB</text>
+<text x="602" y="1508" font-family="monospace" font-size="13">attempts: INTEGER</text>
+<text x="602" y="1527" font-family="monospace" font-size="13">next_attempt_at: DATETIME</text>
+<text x="602" y="1546" font-family="monospace" font-size="13">published_at: DATETIME NULL</text>
+<text x="602" y="1565" font-family="monospace" font-size="13">lease_until: DATETIME NULL</text>
+<text x="602" y="1584" font-family="monospace" font-size="13">lease_token: CHAR(32) NULL</text>
+<text x="602" y="1603" font-family="monospace" font-size="13">last_error: VARCHAR(128) NULL</text>
+<text x="602" y="1622" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="602" y="1641" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="602" y="1660" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<rect x="1140" y="1400" width="500" height="137" rx="8" fill="white" stroke="#334155"/>
+<rect x="1140" y="1400" width="500" height="32" rx="8" fill="#dbeafe"/>
+<text x="1152" y="1422" font-family="sans-serif" font-size="18" font-weight="bold">inbox</text>
+<text x="1152" y="1451" font-family="monospace" font-size="13">payload_hash: VARCHAR(64)</text>
+<text x="1152" y="1470" font-family="monospace" font-size="13">processed_at: DATETIME</text>
+<text x="1152" y="1489" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
+<text x="1152" y="1508" font-family="monospace" font-size="13">created_at: DATETIME</text>
+<text x="1152" y="1527" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<text x="40" y="1810" font-family="sans-serif" font-size="15">Composite uniques: enrollment(course,student); submission(assignment,student,attempt); idempotency(actor,method,path,key).</text>
+<text x="40" y="1835" font-family="sans-serif" font-size="15">Partial unique: one active check per submission. Outbox/Inbox id = event_id; aggregate_id is polymorphic (no FK).</text>
+<text x="40" y="1770" font-family="sans-serif" font-size="15">SimilarityRun ↔ SourceSnapshot: N:M via similarity_run_snapshots; Course → Assignment: 1:N.</text>
+</svg>
