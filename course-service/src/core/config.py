@@ -30,10 +30,12 @@ class AppSettings(BaseModel):
     summary: str = "Course service summary"
     version: str = "1.0.0"
     contact: dict[str, str] = Field(
-        default_factory=lambda: {"name": "Тех. поддержка", "email": "support@yandex.ru"}
+        default_factory=lambda: {
+            "name": "Тех. поддержка", "email": "support@yandex.ru"}
     )
     servers: list[dict[str, str]] = Field(
-        default_factory=lambda: [{"url": "http://127.0.0.1:8000", "description": "Development"}]
+        default_factory=lambda: [
+            {"url": "http://127.0.0.1:8000", "description": "Development"}]
     )
     debug: bool = False
     docs_url: str | None = "/docs"
@@ -43,7 +45,8 @@ class AppSettings(BaseModel):
 
 
 class AuthSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="AUTH_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="AUTH_", env_file=".env", extra="ignore")
 
     provider: Literal["mock", "keycloak"] = "keycloak"
     mock_user_id: UUID = UUID("22222222-2222-2222-2222-222222222222")
@@ -56,10 +59,12 @@ class AuthSettings(BaseSettings):
     @model_validator(mode="after")
     def check_provider(self):
         if self.provider == "keycloak" and not (self.keycloak_issuer and self.keycloak_audience):
-            raise ValueError("Keycloak requires AUTH_KEYCLOAK_ISSUER and AUTH_KEYCLOAK_AUDIENCE")
+            raise ValueError(
+                "Keycloak requires AUTH_KEYCLOAK_ISSUER and AUTH_KEYCLOAK_AUDIENCE")
         roles = {value.strip() for value in self.mock_roles.split(",")}
         if not roles or not roles <= {"admin", "professor", "student"}:
-            raise ValueError("AUTH_MOCK_ROLES must contain admin, professor or student")
+            raise ValueError(
+                "AUTH_MOCK_ROLES must contain admin, professor or student")
         return self
 
 
@@ -67,6 +72,10 @@ class AuthSettings(BaseSettings):
 class Settings(BaseSettings):
     app: AppSettings = Field(default_factory=AppSettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)
+    transaction_timeout_seconds: float = Field(default=5, gt=0)
+    checks_base_url: HttpUrl | None = None
+    checks_timeout_seconds: float = Field(default=5, gt=0)
+    checks_concurrency: int = Field(default=10, ge=1)
 
     model_config = SettingsConfigDict(
         extra="allow",

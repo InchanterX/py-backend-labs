@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
 """
 BaseModel is a base pydantic class that gives:
@@ -42,7 +42,15 @@ class BaseInputModel(BaseSchemaModel):
 """
 Annotated aliases keep repeated constraints in one place.
 """
-IdempotencyKey = Annotated[str, StringConstraints(min_length=36, max_length=36)]
+
+
+def canonical_key(value):
+    if not isinstance(value, str) or len(value) != 36:
+        raise ValueError("Idempotency-Key must be a UUID with 36 characters")
+    return value
+
+
+IdempotencyKey = Annotated[UUID, BeforeValidator(canonical_key)]
 
 
 class ServiceInfo(BaseSchemaModel):
@@ -68,8 +76,20 @@ class ErrorDetail(BaseSchemaModel):
     message: str = Field(..., examples=["Курс не существует"])
     status: int = Field(..., examples=[404])
     path: str = Field(..., examples=["/api/v1/courses/"])
-    request_id: UUID = Field(..., examples=["00000000-0000-0000-0000-000000000000"])
+    request_id: UUID = Field(..., examples=[
+                             "00000000-0000-0000-0000-000000000000"])
 
 
 class Error(BaseSchemaModel):
     error: ErrorDetail
+
+
+class PatchModel(BaseInputModel):
+    @model_validator(mode="after")
+    def validate_patch(self):
+        if not self.model_fields_set:
+            raise ValueError("PATCH must contain at least one field")
+        for name in self.model_fields_set:
+            if getattr(self, name) is None and name not in {"description", "materials_url"}:
+                raise ValueError(f"{name} cannot be null")
+        return self

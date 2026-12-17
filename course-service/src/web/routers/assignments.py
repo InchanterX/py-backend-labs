@@ -1,18 +1,21 @@
-# pylint: disable=redefined-builtin
-# Path parameter is named `id` in openapi.yaml.
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from src.core.schemas import (
-    Assignment,
-    AssignmentCreate,
-    AssignmentEdit,
-    Assignments,
+from src.core.schemas.assignments import Assignment, AssignmentCreate, AssignmentEdit, Assignments
+from src.core.services.assignments import AssignmentsService
+from src.web.dependencies import service_dependency
+from src.web.routers.common import (
+    API_PREFIX,
+    IdempotencyKeyHeader,
+    PageQuery,
+    body_data,
+    error_responses,
 )
-from src.core.services import assignments as assignments_service
-from src.web.routers.common import API_PREFIX, IdempotencyKeyHeader, PageQuery, error_responses
 
+UseCases = Annotated[AssignmentsService, Depends(
+    service_dependency(AssignmentsService))]
 assignments_router = APIRouter(prefix=API_PREFIX, tags=["Assignments"])
 
 
@@ -20,49 +23,52 @@ assignments_router = APIRouter(prefix=API_PREFIX, tags=["Assignments"])
     "/assignments",
     response_model=Assignment,
     status_code=201,
-    responses=error_responses(401, 403, 404),
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Создать задание",
 )
-def create_assignment(idempotency_key: IdempotencyKeyHeader, body: AssignmentCreate):
-    return assignments_service.create_assignment(body, idempotency_key)
+async def create_assignment(cases: UseCases, body: AssignmentCreate, key: IdempotencyKeyHeader):
+    return await cases.create(body_data(body), key)
 
 
 @assignments_router.get(
     "/assignments",
     response_model=Assignments,
-    responses=error_responses(401, 403),
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Получить список заданий",
 )
-def list_assignments(page: PageQuery, course_id: UUID | None = None):
-    return assignments_service.list_assignments(page, course_id)
+async def list_assignments(cases: UseCases, page: PageQuery, course_id: UUID | None = None):
+    return await cases.list(page, course_id)
 
 
 @assignments_router.get(
     "/assignments/{id}",
     response_model=Assignment,
-    responses=error_responses(401, 403, 404),
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Получить задание по идентификатору",
 )
-def get_assignment(id: UUID):
-    return assignments_service.get_assignment(id)
+async def get_assignment(cases: UseCases, id: UUID):
+    return await cases.get(id)
 
 
 @assignments_router.patch(
     "/assignments/{id}",
     response_model=Assignment,
-    responses=error_responses(401, 403, 404),
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Изменить задание",
 )
-def update_assignment(id: UUID, body: AssignmentEdit):
-    return assignments_service.update_assignment(id, body)
+async def update_assignment(cases: UseCases, id: UUID, body: AssignmentEdit):
+    return await cases.update(id, body_data(body))
 
 
 @assignments_router.delete(
     "/assignments/{id}",
     response_model=None,
     status_code=204,
-    responses=error_responses(401, 403, 404),
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Удалить задание",
 )
-def delete_assignment(id: UUID):
-    assignments_service.delete_assignment(id)
+async def delete_assignment(cases: UseCases, id: UUID):
+    return await cases.delete(id)

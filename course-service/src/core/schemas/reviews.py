@@ -1,44 +1,31 @@
-from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field
 
-from src.core.schemas.common import BaseInputModel, BaseSchemaModel, Pagination
+from src.core.schemas.common import BaseInputModel, BaseSchemaModel, Pagination, PatchModel
 
-Mark = Annotated[float, Field(ge=10.0, le=100.0)]
-
-
-class ReviewType(StrEnum):
-    AUTO = "auto"
-    MANUAL = "manual"
-
-
-class ReviewStatus(StrEnum):
-    PROCESSING = "PROCESSING"
-    COMPLETED = "COMPLETED"
+Mark = Annotated[float, Field(ge=10, le=100, allow_inf_nan=False)]
 
 
 class Review(BaseSchemaModel):
     id: UUID
-    type: ReviewType
-    feedback: str | None = None
-    mark: Mark | None = None
-    status: ReviewStatus
+    submission_id: UUID
+    author_id: UUID
+    feedback: str
+    mark: Mark
     created_at: AwareDatetime
     updated_at: AwareDatetime
 
 
 class ReviewCreate(BaseInputModel):
-    type: ReviewType = ReviewType.MANUAL
     feedback: str
     mark: Mark
 
 
-class ReviewEdit(BaseInputModel):
+class ReviewEdit(PatchModel):
     feedback: str | None = None
     mark: Mark | None = None
-    status: ReviewStatus | None = None
 
 
 class Reviews(BaseSchemaModel):

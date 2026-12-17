@@ -1,13 +1,22 @@
-# pylint: disable=redefined-builtin
-# Path parameter is named `id` in openapi.yaml.
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from src.core.schemas import Artifacts, Submission, SubmissionCreate, SubmissionEdit
-from src.core.services import submissions as submissions_service
-from src.web.routers.common import API_PREFIX, IdempotencyKeyHeader, error_responses
+from src.core.schemas.checks import SourceSnapshot
+from src.core.schemas.submissions import Artifacts, Submission, SubmissionCreate, Submissions
+from src.core.services.submissions import SubmissionsService
+from src.web.dependencies import service_dependency
+from src.web.routers.common import (
+    API_PREFIX,
+    IdempotencyKeyHeader,
+    PageQuery,
+    body_data,
+    error_responses,
+)
 
+UseCases = Annotated[SubmissionsService, Depends(
+    service_dependency(SubmissionsService))]
 submissions_router = APIRouter(prefix=API_PREFIX, tags=["Submissions"])
 
 
@@ -15,49 +24,57 @@ submissions_router = APIRouter(prefix=API_PREFIX, tags=["Submissions"])
     "/submissions",
     response_model=Submission,
     status_code=201,
-    responses=error_responses(401, 403, 404),
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Отправить решение на проверку",
 )
-def create_submission(idempotency_key: IdempotencyKeyHeader, body: SubmissionCreate):
-    return submissions_service.create_submission(body, idempotency_key)
+async def create_submission(cases: UseCases, body: SubmissionCreate, key: IdempotencyKeyHeader):
+    return await cases.create(body_data(body), key)
+
+
+@submissions_router.get(
+    "/submissions",
+    response_model=Submissions,
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
+    summary="Список доступных сдач",
+)
+async def list_submissions(
+    cases: UseCases,
+    page: PageQuery,
+    assignment_id: UUID | None = None,
+    student_id: UUID | None = None,
+):
+    return await cases.list(page, assignment_id, student_id)
 
 
 @submissions_router.get(
     "/submissions/{id}",
     response_model=Submission,
-    responses=error_responses(401, 403, 404),
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Получить отправку по идентификатору",
 )
-def get_submission(id: UUID):
-    return submissions_service.get_submission(id)
-
-
-@submissions_router.patch(
-    "/submissions/{id}",
-    response_model=Submission,
-    responses=error_responses(401, 403, 404),
-    summary="Изменить отправку",
-)
-def update_submission(id: UUID, body: SubmissionEdit):
-    return submissions_service.update_submission(id, body)
-
-
-@submissions_router.delete(
-    "/submissions/{id}",
-    response_model=None,
-    status_code=204,
-    responses=error_responses(401, 403, 404),
-    summary="Удалить отправку",
-)
-def delete_submission(id: UUID):
-    submissions_service.delete_submission(id)
+async def get_submission(cases: UseCases, id: UUID):
+    return await cases.get(id)
 
 
 @submissions_router.get(
     "/submissions/{id}/artifacts",
     response_model=Artifacts,
-    responses=error_responses(401, 403, 404),
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Получить артефакты отправки",
 )
-def get_submission_artifacts(id: UUID):
-    return submissions_service.get_submission_artifacts(id)
+async def get_artifacts(cases: UseCases, id: UUID):
+    return await cases.artifacts(id)
+
+
+@submissions_router.get(
+    "/submissions/{id}/snapshot",
+    response_model=SourceSnapshot,
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
+    summary="Получить метаданные снимка",
+)
+async def get_snapshot(cases: UseCases, id: UUID):
+    return await cases.snapshot(id)

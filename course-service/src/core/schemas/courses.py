@@ -4,10 +4,11 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, StringConstraints
 
-from src.core.schemas.common import BaseInputModel, BaseSchemaModel, Pagination
+from src.core.schemas.common import BaseInputModel, BaseSchemaModel, Pagination, PatchModel
 
 CourseTitle = Annotated[str, StringConstraints(min_length=15, max_length=255)]
-CourseDescription = Annotated[str, StringConstraints(min_length=32, max_length=4096)]
+CourseDescription = Annotated[str, StringConstraints(
+    min_length=32, max_length=4096)]
 
 
 class CourseStatus(StrEnum):
@@ -33,7 +34,7 @@ class CourseCreate(BaseInputModel):
     status: CourseStatus = CourseStatus.DRAFT
 
 
-class CourseEdit(BaseInputModel):
+class CourseEdit(PatchModel):
     title: CourseTitle | None = None
     description: CourseDescription | None = None
     teacher_id: UUID | None = None

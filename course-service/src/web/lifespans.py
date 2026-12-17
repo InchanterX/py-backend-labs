@@ -5,6 +5,7 @@ import httpx
 from fastapi import FastAPI
 
 from src.core.identity import CurrentUser, Role
+from src.infrastructure.checks import HttpCheckResultClient
 from src.infrastructure.identity import KeycloakIdentityProvider, MockIdentityProvider
 from src.infrastructure.memory import MemoryStore, MemoryUnitOfWork
 
@@ -34,14 +35,23 @@ async def lifespan_app(app: FastAPI):
     async with httpx.AsyncClient(
         timeout=settings.timeout_seconds, follow_redirects=False
     ) as client:
+        config = app.state.settings
+        app.state.check_client = HttpCheckResultClient(
+            client,
+            str(config.checks_base_url) if config.checks_base_url else None,
+            config.checks_timeout_seconds,
+            config.checks_concurrency,
+        )
         if settings.provider == "mock":
             user = CurrentUser(
                 settings.mock_user_id,
-                frozenset(Role(role.strip()) for role in settings.mock_roles.split(",")),
+                frozenset(Role(role.strip())
+                          for role in settings.mock_roles.split(",")),
             )
             app.state.identity_provider = MockIdentityProvider(user)
         else:
-            app.state.identity_provider = KeycloakIdentityProvider(settings, client)
+            app.state.identity_provider = KeycloakIdentityProvider(
+                settings, client)
         logger.debug("Lifespan course app startup")
         try:
             yield

@@ -6,7 +6,8 @@ from src.core.schemas import Error, IdempotencyKey, PageParams
 
 API_PREFIX = "/api/v1"
 
-IdempotencyKeyHeader = Annotated[IdempotencyKey, Header(alias="Idempotency-Key")]
+IdempotencyKeyHeader = Annotated[IdempotencyKey,
+                                 Header(alias="Idempotency-Key")]
 
 
 def page_params(
@@ -27,3 +28,11 @@ PageQuery = Annotated[PageParams, Depends(page_params)]
 def error_responses(*status_codes: int) -> dict[int | str, dict[str, Any]]:
     """Documents error responses in Swagger with the common Error schema."""
     return {code: {"model": Error} for code in status_codes}
+
+
+def body_data(body):
+    data = body.model_dump(exclude_unset=True)
+    for key in ("repository_url", "materials_url"):
+        if data.get(key) is not None:
+            data[key] = str(data[key])
+    return data

@@ -29,6 +29,7 @@ class UnitOfWork(Protocol):
     idempotency: Repository[e.IdempotencyRecord]
 
     async def __aenter__(self) -> Self: ...
+
     async def __aexit__(
         self,
         exc_type: type[BaseException] | None,
@@ -45,3 +46,7 @@ class UnitOfWorkFactory(Protocol):
 
 class StorageConflictError(Exception):
     """An insert duplicates an existing identity."""
+
+
+class CheckResultClient(Protocol):
+    async def fetch_result(self, run_id: UUID) -> dict: ...

@@ -1,18 +1,40 @@
-# pylint: disable=unused-argument
-# Stubs: arguments are kept to fix the signatures for the future implementation.
-from uuid import UUID
-
-from src.core.schemas import PageParams, Student, StudentAdd, Students
-from src.core.services.common import not_implemented
+from src.core import entities as e
+from src.core.errors import DomainError
+from src.core.services.common import Service, paginate, required
 
 
-def add_student(course_id: UUID, body: StudentAdd, idempotency_key: str) -> Student:
-    not_implemented()
+class StudentsService(Service):
+    async def add(self, course_id, data, key):
+        async with self.transaction() as uow:
+            course = await required(uow.courses, course_id, "COURSE_NOT_FOUND")
+            self.manage(course)
 
+            async def create():
+                if course.status == "CLOSED":
+                    raise DomainError(409, "INVALID_STATE")
+                if await uow.enrollments.find(course_id=course_id, student_id=data["student_id"]):
+                    raise DomainError(409, "DUPLICATE_ENROLLMENT")
+                row = e.Enrollment(course_id=course_id, **data)
+                await uow.enrollments.add(row)
+                return row
 
-def list_students(course_id: UUID, page: PageParams) -> Students:
-    not_implemented()
+            return await self.create_once(
+                uow, key, f"/api/v1/courses/{course_id}/students", data, create
+            )
 
+    async def list(self, course_id, page):
+        async with self.transaction() as uow:
+            course = await required(uow.courses, course_id, "COURSE_NOT_FOUND")
+            self.manage(course)
+            return paginate(
+                await uow.enrollments.find(course_id=course_id), page, identity="student_id"
+            )
 
-def remove_student(course_id: UUID, student_id: UUID) -> None:
-    not_implemented()
+    async def remove(self, course_id, student_id):
+        async with self.transaction() as uow:
+            course = await required(uow.courses, course_id, "COURSE_NOT_FOUND")
+            self.manage(course)
+            rows = await uow.enrollments.find(course_id=course_id, student_id=student_id)
+            if not rows:
+                raise DomainError(404, "ENROLLMENT_NOT_FOUND")
+            await uow.enrollments.remove(rows[0].id)

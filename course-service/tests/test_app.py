@@ -26,7 +26,11 @@ def spec_operations():
 def test_get(app_client, url_path, status, response_json):
     response = app_client.get(url_path)
     assert response.status_code == status
-    assert response.json() == response_json
+    if status < 400:
+        assert response.json() == response_json
+    else:
+        assert response.json()["error"]["status"] == status
+        assert response.json()["error"]["request_id"] == response.headers["X-Request-ID"]
 
 
 def test_get_openapi(app_client):
@@ -48,17 +52,17 @@ def test_spec_operation_registered(app_client, method, path):
 
 
 @pytest.mark.parametrize(
-    "method,path",
+    "method,path,status",
     (
-        ("get", "/api/v1/courses"),
-        ("get", f"/api/v1/courses/{uuid.uuid4()}"),
-        ("delete", f"/api/v1/submissions/{uuid.uuid4()}"),
-        ("get", f"/api/v1/submissions/{uuid.uuid4()}/review"),
+        ("get", "/api/v1/courses", 200),
+        ("get", f"/api/v1/courses/{uuid.uuid4()}", 404),
+        ("delete", f"/api/v1/submissions/{uuid.uuid4()}", 405),
+        ("get", f"/api/v1/submissions/{uuid.uuid4()}/review", 404),
     ),
 )
-def test_not_implemented(app_client, method, path):
+def test_resource_responses(app_client, method, path, status):
     response = app_client.request(method, path)
-    assert response.status_code == 501
+    assert response.status_code == status
 
 
 def test_create_course_requires_idempotency_key(app_client):

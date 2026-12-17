@@ -20,15 +20,12 @@ from src.core.schemas.reviews import (
     ReviewCreate,
     ReviewEdit,
     Reviews,
-    ReviewStatus,
-    ReviewType,
 )
 from src.core.schemas.students import Student, StudentAdd, Students
 from src.core.schemas.submissions import (
     Artifacts,
     Submission,
     SubmissionCreate,
-    SubmissionEdit,
     SubmissionStatus,
 )
 
@@ -53,8 +50,6 @@ __all__ = [
     "Review",
     "ReviewCreate",
     "ReviewEdit",
-    "ReviewStatus",
-    "ReviewType",
     "Reviews",
     "ServiceInfo",
     "Student",
@@ -62,6 +57,5 @@ __all__ = [
     "Students",
     "Submission",
     "SubmissionCreate",
-    "SubmissionEdit",
     "SubmissionStatus",
 ]

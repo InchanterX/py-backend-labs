@@ -1,9 +1,9 @@
 from enum import StrEnum
 from uuid import UUID
 
-from pydantic import AnyUrl, AwareDatetime, Field
+from pydantic import AwareDatetime, Field, HttpUrl
 
-from src.core.schemas.common import BaseInputModel, BaseSchemaModel
+from src.core.schemas.common import BaseInputModel, BaseSchemaModel, Pagination
 
 
 class SubmissionStatus(StrEnum):
@@ -16,24 +16,30 @@ class SubmissionStatus(StrEnum):
 class Submission(BaseSchemaModel):
     id: UUID
     assignment_id: UUID
+    student_id: UUID
+    attempt_no: int = Field(ge=1)
     submitted_at: AwareDatetime
-    review_id: UUID | None = Field(None, description="Появляется после создания проверки")
-    repository_url: AnyUrl
+    repository_url: HttpUrl
     status: SubmissionStatus
-    artifacts_url: AnyUrl | None = Field(None, description="Появляется после завершения проверки")
     created_at: AwareDatetime
     updated_at: AwareDatetime
 
 
 class SubmissionCreate(BaseInputModel):
     assignment_id: UUID
-    repository_url: AnyUrl
+    repository_url: HttpUrl
 
 
-class SubmissionEdit(BaseInputModel):
-    repository_url: AnyUrl | None = None
+class Submissions(BaseSchemaModel):
+    data: list[Submission]
+    pagination: Pagination
+
+
+class Artifact(BaseSchemaModel):
+    run_id: UUID
+    artifacts_url: HttpUrl
 
 
 class Artifacts(BaseSchemaModel):
     submission_id: UUID
-    artifacts_url: AnyUrl
+    data: list[Artifact]

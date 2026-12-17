@@ -58,18 +58,27 @@ class MemoryUnitOfWork:
         self.store = store
         self.tables: dict[str, dict[UUID, Any]] = {}
         self._active = False
-        self.courses: MemoryRepository[e.Course] = MemoryRepository(self, "courses")
-        self.enrollments: MemoryRepository[e.Enrollment] = MemoryRepository(self, "enrollments")
-        self.assignments: MemoryRepository[e.Assignment] = MemoryRepository(self, "assignments")
-        self.submissions: MemoryRepository[e.Submission] = MemoryRepository(self, "submissions")
-        self.snapshots: MemoryRepository[e.SourceSnapshot] = MemoryRepository(self, "snapshots")
-        self.checks: MemoryRepository[e.CheckRun] = MemoryRepository(self, "checks")
+        self.courses: MemoryRepository[e.Course] = MemoryRepository(
+            self, "courses")
+        self.enrollments: MemoryRepository[e.Enrollment] = MemoryRepository(
+            self, "enrollments")
+        self.assignments: MemoryRepository[e.Assignment] = MemoryRepository(
+            self, "assignments")
+        self.submissions: MemoryRepository[e.Submission] = MemoryRepository(
+            self, "submissions")
+        self.snapshots: MemoryRepository[e.SourceSnapshot] = MemoryRepository(
+            self, "snapshots")
+        self.checks: MemoryRepository[e.CheckRun] = MemoryRepository(
+            self, "checks")
         self.similarities: MemoryRepository[e.SimilarityRun] = MemoryRepository(
             self, "similarities"
         )
-        self.reviews: MemoryRepository[e.Review] = MemoryRepository(self, "reviews")
-        self.outbox: MemoryRepository[e.OutboxMessage] = MemoryRepository(self, "outbox")
-        self.inbox: MemoryRepository[e.InboxMessage] = MemoryRepository(self, "inbox")
+        self.reviews: MemoryRepository[e.Review] = MemoryRepository(
+            self, "reviews")
+        self.outbox: MemoryRepository[e.OutboxMessage] = MemoryRepository(
+            self, "outbox")
+        self.inbox: MemoryRepository[e.InboxMessage] = MemoryRepository(
+            self, "inbox")
         self.idempotency: MemoryRepository[e.IdempotencyRecord] = MemoryRepository(
             self, "idempotency"
         )

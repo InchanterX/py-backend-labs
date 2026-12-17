@@ -29,7 +29,8 @@ async def get_current_user(
     try:
         return await provider.authenticate(credentials.credentials if credentials else None)
     except AuthenticationError as exc:
-        raise HTTPException(401, detail=exc.code, headers={"WWW-Authenticate": "Bearer"}) from exc
+        raise HTTPException(401, detail=exc.code, headers={
+                            "WWW-Authenticate": "Bearer"}) from exc
     except IdentityUnavailableError as exc:
         raise HTTPException(503, detail="UPSTREAM_UNAVAILABLE") from exc
 
@@ -45,3 +46,14 @@ def require_roles(*roles: Role) -> Callable[..., Awaitable[CurrentUser]]:
 
 def get_uow(request: Request) -> UnitOfWork:
     return request.app.state.uow_factory()
+
+
+def service_dependency(service_type):
+    def provide(request: Request, user: Annotated[CurrentUser, Depends(get_current_user)]):
+        return service_type(
+            request.app.state.uow_factory,
+            user,
+            timeout=request.app.state.settings.transaction_timeout_seconds,
+        )
+
+    return provide

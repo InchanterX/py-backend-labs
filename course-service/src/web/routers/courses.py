@@ -1,63 +1,74 @@
-# pylint: disable=redefined-builtin
-# Path parameter is named `id` in openapi.yaml.
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from src.core.schemas import Course, CourseCreate, CourseEdit, Courses, CourseStatus
-from src.core.services import courses as courses_service
-from src.web.routers.common import API_PREFIX, IdempotencyKeyHeader, PageQuery, error_responses
+from src.core.schemas.courses import Course, CourseCreate, CourseEdit, Courses, CourseStatus
+from src.core.services.courses import CoursesService
+from src.web.dependencies import service_dependency
+from src.web.routers.common import (
+    API_PREFIX,
+    IdempotencyKeyHeader,
+    PageQuery,
+    body_data,
+    error_responses,
+)
 
+UseCases = Annotated[CoursesService, Depends(
+    service_dependency(CoursesService))]
 courses_router = APIRouter(prefix=API_PREFIX, tags=["Courses"])
 
 
 @courses_router.get(
     "/courses",
     response_model=Courses,
-    responses=error_responses(401),
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Получить список доступных курсов",
 )
-def list_courses(page: PageQuery, status: CourseStatus | None = None):
-    return courses_service.list_courses(page, status)
+async def list_courses(cases: UseCases, page: PageQuery, status: CourseStatus | None = None):
+    return await cases.list(page, status)
 
 
 @courses_router.post(
     "/courses",
     response_model=Course,
     status_code=201,
-    responses=error_responses(401, 403, 404),
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Создать новый курс",
 )
-def create_course(idempotency_key: IdempotencyKeyHeader, body: CourseCreate):
-    return courses_service.create_course(body, idempotency_key)
+async def create_course(cases: UseCases, body: CourseCreate, key: IdempotencyKeyHeader):
+    return await cases.create(body_data(body), key)
 
 
 @courses_router.get(
     "/courses/{id}",
     response_model=Course,
-    responses=error_responses(401, 403, 404),
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Получить курс по идентификатору",
 )
-def get_course(id: UUID):
-    return courses_service.get_course(id)
+async def get_course(cases: UseCases, id: UUID):
+    return await cases.get(id)
 
 
 @courses_router.patch(
     "/courses/{id}",
     response_model=Course,
-    responses=error_responses(401, 403, 404),
+    status_code=200,
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Изменить курс",
 )
-def update_course(id: UUID, body: CourseEdit):
-    return courses_service.update_course(id, body)
+async def update_course(cases: UseCases, id: UUID, body: CourseEdit):
+    return await cases.update(id, body_data(body))
 
 
 @courses_router.delete(
     "/courses/{id}",
     response_model=None,
     status_code=204,
-    responses=error_responses(401, 403, 404),
+    responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Удалить курс",
 )
-def delete_course(id: UUID):
-    courses_service.delete_course(id)
+async def delete_course(cases: UseCases, id: UUID):
+    return await cases.delete(id)
