@@ -1,7 +1,8 @@
 import functools
-from typing import final
+from typing import Literal, final
+from uuid import UUID
 
-from pydantic import Field
+from pydantic import BaseModel, Field, HttpUrl, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 """
@@ -23,7 +24,7 @@ Always assigns to model_config variable of a class to setup its behaviors.
 """
 
 
-class AppSettings(BaseSettings):
+class AppSettings(BaseModel):
     title: str = "Course service"
     description: str = "Course service API"
     summary: str = "Course service summary"
@@ -41,17 +42,31 @@ class AppSettings(BaseSettings):
     root_path: str = ""
 
 
-"""
-@Final marker for static analitics (mypy and etc.),
-mark that it is prohibit to inherit from this class.
-Otherwise analitics will return error.
-Just intentions mark.
-"""
+class AuthSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="AUTH_", env_file=".env", extra="ignore")
+
+    provider: Literal["mock", "keycloak"] = "keycloak"
+    mock_user_id: UUID = UUID("22222222-2222-2222-2222-222222222222")
+    mock_roles: str = "student"
+    keycloak_issuer: HttpUrl | None = None
+    keycloak_audience: str | None = None
+    timeout_seconds: float = Field(default=5, gt=0)
+    jwks_cache_seconds: float = Field(default=300, gt=0)
+
+    @model_validator(mode="after")
+    def check_provider(self):
+        if self.provider == "keycloak" and not (self.keycloak_issuer and self.keycloak_audience):
+            raise ValueError("Keycloak requires AUTH_KEYCLOAK_ISSUER and AUTH_KEYCLOAK_AUDIENCE")
+        roles = {value.strip() for value in self.mock_roles.split(",")}
+        if not roles or not roles <= {"admin", "professor", "student"}:
+            raise ValueError("AUTH_MOCK_ROLES must contain admin, professor or student")
+        return self
 
 
 @final
 class Settings(BaseSettings):
     app: AppSettings = Field(default_factory=AppSettings)
+    auth: AuthSettings = Field(default_factory=AuthSettings)
 
     model_config = SettingsConfigDict(
         extra="allow",

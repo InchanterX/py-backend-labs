@@ -21,10 +21,7 @@ def spec_operations():
 
 @pytest.mark.parametrize(
     "url_path,status,response_json",
-    (
-        ("/", 404, {"detail": "Not Found"}),
-        ("/api/v1/health", 200, {"healthy": True})
-    )
+    (("/", 404, {"detail": "Not Found"}), ("/api/v1/health", 200, {"healthy": True})),
 )
 def test_get(app_client, url_path, status, response_json):
     response = app_client.get(url_path)
@@ -57,7 +54,7 @@ def test_spec_operation_registered(app_client, method, path):
         ("get", f"/api/v1/courses/{uuid.uuid4()}"),
         ("delete", f"/api/v1/submissions/{uuid.uuid4()}"),
         ("get", f"/api/v1/submissions/{uuid.uuid4()}/review"),
-    )
+    ),
 )
 def test_not_implemented(app_client, method, path):
     response = app_client.request(method, path)

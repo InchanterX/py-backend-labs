@@ -1,7 +1,12 @@
 import logging
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI
+
+from src.core.identity import CurrentUser, Role
+from src.infrastructure.identity import KeycloakIdentityProvider, MockIdentityProvider
+from src.infrastructure.memory import MemoryStore, MemoryUnitOfWork
 
 logger = logging.getLogger(__name__)
 
@@ -23,8 +28,22 @@ async def lifespan_service_router(app: FastAPI):
 
 @asynccontextmanager
 async def lifespan_app(app: FastAPI):
-    logger.debug("Lifespan course app startup")
-    try:
-        yield
-    finally:
-        logger.debug("Lifespan course app shutdown")
+    settings = app.state.settings.auth
+    store = MemoryStore()
+    app.state.uow_factory = lambda: MemoryUnitOfWork(store)
+    async with httpx.AsyncClient(
+        timeout=settings.timeout_seconds, follow_redirects=False
+    ) as client:
+        if settings.provider == "mock":
+            user = CurrentUser(
+                settings.mock_user_id,
+                frozenset(Role(role.strip()) for role in settings.mock_roles.split(",")),
+            )
+            app.state.identity_provider = MockIdentityProvider(user)
+        else:
+            app.state.identity_provider = KeycloakIdentityProvider(settings, client)
+        logger.debug("Lifespan course app startup")
+        try:
+            yield
+        finally:
+            logger.debug("Lifespan course app shutdown")

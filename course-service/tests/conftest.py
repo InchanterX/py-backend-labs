@@ -1,14 +1,15 @@
 import pytest
 from fastapi.testclient import TestClient
-from src.core.config import get_settings
+
+from src.core.config import AuthSettings, Settings
 from src.web.app import create_app
-from src.web.routers import ROUTERS
 from src.web.lifespans import lifespan_app
+from src.web.routers import ROUTERS
 
 
 @pytest.fixture
 def settings():
-    return get_settings()
+    return Settings(auth=AuthSettings(provider="mock", _env_file=None), _env_file=None)
 
 
 @pytest.fixture
