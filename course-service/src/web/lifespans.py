@@ -52,6 +52,10 @@ async def lifespan_app(app: FastAPI):
             str(config.checks_base_url) if config.checks_base_url else None,
             config.checks_timeout_seconds,
             config.checks_concurrency,
+            failure_threshold=config.http_failure_threshold,
+            recovery_seconds=config.http_recovery_seconds,
+            connect_timeout=config.http_connect_timeout_seconds,
+            pool_timeout=config.http_pool_timeout_seconds,
         )
         if settings.provider == "mock":
             user = CurrentUser(
@@ -70,6 +74,13 @@ async def lifespan_app(app: FastAPI):
                 str(config.checks_base_url),
                 str(config.similarity_base_url),
                 config.outbox_send_timeout_seconds,
+                checks_concurrency=config.checks_concurrency,
+                similarity_concurrency=config.similarity_concurrency,
+                failure_threshold=config.http_failure_threshold,
+                recovery_seconds=config.http_recovery_seconds,
+                connect_timeout=config.http_connect_timeout_seconds,
+                pool_timeout=config.http_pool_timeout_seconds,
+                retry_after_max_seconds=config.http_retry_after_max_seconds,
             )
             processor = OutboxProcessor(
                 app.state.uow_factory,

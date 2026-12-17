@@ -54,13 +54,22 @@ class OutboxProcessor:
                 now, now + timedelta(seconds=self.lease_seconds), uuid4()
             )
 
-    async def settle(self, message_id: UUID, token: UUID, error: str | None) -> bool:
+    async def settle(
+        self,
+        message_id: UUID,
+        token: UUID,
+        error: str | None,
+        *,
+        retryable: bool = True,
+        retry_after: float | None = None,
+    ) -> bool:
         async with transaction(self.factory, self.transaction_timeout_seconds) as uow:
             row = await uow.outbox.get(message_id)
             now = self.clock()
             if (
                 row is None
                 or row.published_at is not None
+                or row.stopped_at is not None
                 or row.lease_token != token
                 or row.lease_until is None
                 or row.lease_until <= now
@@ -70,9 +79,13 @@ class OutboxProcessor:
                 row.published_at = now
                 row.last_error = None
             else:
-                row.next_attempt_at = now + \
-                    timedelta(seconds=self.retry_delay(row.attempts))
+                row.next_attempt_at = now + timedelta(
+                    seconds=max(self.retry_delay(
+                        row.attempts), retry_after or 0)
+                )
                 row.last_error = error
+                if not retryable:
+                    row.stopped_at = now
             row.lease_until = None
             row.lease_token = None
             row.updated_at = now
@@ -85,6 +98,8 @@ class OutboxProcessor:
         if message is None:
             return False
         error = None
+        retryable = True
+        retry_after = None
         try:
             # No transaction remains open during network I/O.
             async with asyncio.timeout(self.send_timeout_seconds):
@@ -93,6 +108,8 @@ class OutboxProcessor:
             error = DeliveryFailure.TIMEOUT.value
         except DeliveryError as exc:
             error = exc.code
+            retryable = exc.retryable
+            retry_after = exc.retry_after
         except Exception:
             # Never persist raw exceptions: they may contain URLs, tokens or bodies.
             error = DeliveryFailure.SEND_FAILED.value
@@ -104,7 +121,9 @@ class OutboxProcessor:
                 error,
             )
         assert message.lease_token is not None
-        accepted = await self.settle(message.id, message.lease_token, error)
+        accepted = await self.settle(
+            message.id, message.lease_token, error, retryable=retryable, retry_after=retry_after
+        )
         if not accepted:
             logger.info("Outbox lease lost event_id=%s", message.id)
         return True

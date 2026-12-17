@@ -94,6 +94,7 @@ class OutboxMessage(Entity):
     attempts: int = 0
     next_attempt_at: datetime = field(default_factory=utcnow)
     published_at: datetime | None = None
+    stopped_at: datetime | None = None
     lease_until: datetime | None = None
     lease_token: UUID | None = None
     last_error: str | None = None

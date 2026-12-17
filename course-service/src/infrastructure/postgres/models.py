@@ -176,6 +176,8 @@ class OutboxMessage(Record, Base):
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
     attempts: Mapped[int] = mapped_column(Integer)
     next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    stopped_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True))
     published_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True))
     lease_until: Mapped[datetime | None] = mapped_column(
@@ -183,6 +185,8 @@ class OutboxMessage(Record, Base):
     lease_token: Mapped[UUID | None] = mapped_column()
     last_error: Mapped[str | None] = mapped_column(String(128))
     __table_args__ = (
+        CheckConstraint(
+            "published_at IS NULL OR stopped_at IS NULL", name="ck_outbox_terminal"),
         CheckConstraint("attempts >= 0", name="ck_outbox_attempts"),
         CheckConstraint(
             "(lease_until IS NULL) = (lease_token IS NULL)", name="ck_outbox_lease"),
@@ -190,7 +194,8 @@ class OutboxMessage(Record, Base):
             "ix_outbox_due",
             "next_attempt_at",
             "created_at",
-            postgresql_where=text("published_at IS NULL"),
+            postgresql_where=text(
+                "published_at IS NULL AND stopped_at IS NULL"),
         ),
     )
 

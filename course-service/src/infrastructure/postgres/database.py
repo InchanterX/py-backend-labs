@@ -111,6 +111,7 @@ class SqlOutboxRepository(SqlRepository):
             select(m.OutboxMessage)
             .where(
                 m.OutboxMessage.published_at.is_(None),
+                m.OutboxMessage.stopped_at.is_(None),
                 m.OutboxMessage.next_attempt_at <= now,
                 (m.OutboxMessage.lease_until.is_(None) |
                  (m.OutboxMessage.lease_until <= now)),

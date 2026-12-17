@@ -97,10 +97,34 @@ class Settings(BaseSettings):
     outbox_retry_max_seconds: float = Field(
         default=60, gt=0, allow_inf_nan=False)
 
+    similarity_concurrency: int = Field(default=10, ge=1)
+    http_failure_threshold: int = Field(default=5, ge=1)
+    http_recovery_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
+    http_connect_timeout_seconds: float = Field(
+        default=2, gt=0, allow_inf_nan=False)
+    http_pool_timeout_seconds: float = Field(
+        default=1, gt=0, allow_inf_nan=False)
+    http_retry_after_max_seconds: float = Field(
+        default=3600, gt=0, allow_inf_nan=False)
+
+    webhook_check_secret: SecretStr | None = None
+    webhook_similarity_secret: SecretStr | None = None
+    webhook_tolerance_seconds: int = Field(default=300, ge=1)
+    webhook_max_body_bytes: int = Field(default=1048576, ge=1, le=1048576)
+
     @model_validator(mode="after")
     def check_outbox(self):
         from sqlalchemy.engine import make_url
 
+        for secret in (self.webhook_check_secret, self.webhook_similarity_secret):
+            if secret is not None and len(secret.get_secret_value().encode()) < 32:
+                raise ValueError(
+                    "Webhook secrets must contain at least 32 bytes")
+        if (
+            self.webhook_check_secret is not None
+            and self.webhook_check_secret == self.webhook_similarity_secret
+        ):
+            raise ValueError("Webhook sources require different secrets")
         if make_url(self.database_url.get_secret_value()).drivername != "postgresql+asyncpg":
             raise ValueError("DATABASE_URL must use postgresql+asyncpg")
         if self.outbox_retry_max_seconds < self.outbox_retry_base_seconds:

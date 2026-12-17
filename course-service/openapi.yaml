@@ -2,11 +2,9 @@ openapi: 3.0.3
 info:
   title: Course service
   version: 1.1.0
-  description: >-
-    API управления курсами, заданиями, сдачами, проверками и оценками.
-    Авторизация через Keycloak Bearer JWT или настроенный mock-провайдер.
-    Все ответы содержат X-Request-ID. POST идемпотентен в рамках пользователя,
-    метода, пути и UUID Idempotency-Key.
+  description: API управления курсами, заданиями, сдачами, проверками и оценками. Авторизация через Keycloak
+    Bearer JWT или настроенный mock-провайдер. Все ответы содержат X-Request-ID. POST идемпотентен в рамках
+    пользователя, метода, пути и UUID Idempotency-Key.
   contact:
     name: Тех. поддержка
     email: support@yandex.ru
@@ -602,8 +600,8 @@ paths:
       tags:
       - Submissions
       summary: Отправить решение на проверку
-      description: Только текущий студент ACTIVE-курса в срок задания и в пределах лимита. student_id берётся из
-        CurrentUser. Создаёт сдачу, первый CheckRun и Outbox атомарно.
+      description: Только текущий студент ACTIVE-курса в срок задания и в пределах лимита. student_id
+        берётся из CurrentUser. Создаёт сдачу, первый CheckRun и Outbox атомарно.
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -695,7 +693,8 @@ paths:
         schema:
           type: string
           format: uuid
-      description: Студент получает только свои сдачи; professor — своего курса. Фильтры не расширяют права.
+      description: Студент получает только свои сдачи; professor — своего курса. Фильтры не расширяют
+        права.
   /api/v1/submissions/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -1035,8 +1034,8 @@ paths:
           $ref: '#/components/responses/InternalError'
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
-      description: Новый запуск без расхода попытки; при незавершённом запуске — 409. Использует сохранённый снимок,
-        если он уже получен.
+      description: Новый запуск без расхода попытки; при незавершённом запуске — 409. Использует сохранённый
+        снимок, если он уже получен.
   /api/v1/submissions/{id}/snapshot:
     parameters:
     - *id001
@@ -1225,8 +1224,9 @@ paths:
       summary: Принять событие check
       security:
       - webhookSignature: []
-      description: HMAC-SHA256(timestamp + точка + raw_body), окно ±300 секунд, тело до 1 MiB. Повтор event_id без
-        эффекта. Commit до ответа 200.
+      description: HMAC-SHA256(timestamp + точка + raw_body), отдельный секрет источника; окно по умолчанию
+        ±300 секунд, тело до 1 MiB. Повтор event_id с тем же нормализованным содержимым без эффекта, с
+        другим — 409. Commit до ответа 200. Не настроенный секрет — 503.
       parameters:
       - name: X-Webhook-Timestamp
         in: header
@@ -1247,6 +1247,16 @@ paths:
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - accepted
+                properties:
+                  accepted:
+                    type: boolean
+                    const: true
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -1268,6 +1278,12 @@ paths:
           $ref: '#/components/responses/InternalError'
         default:
           $ref: '#/components/responses/InternalError'
+        '503':
+          description: Источник webhook не настроен или временно недоступна БД
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/webhooks/similarity-events:
     post:
       tags:
@@ -1275,8 +1291,9 @@ paths:
       summary: Принять событие similarity
       security:
       - webhookSignature: []
-      description: HMAC-SHA256(timestamp + точка + raw_body), окно ±300 секунд, тело до 1 MiB. Повтор event_id без
-        эффекта. Commit до ответа 200.
+      description: HMAC-SHA256(timestamp + точка + raw_body), отдельный секрет источника; окно по умолчанию
+        ±300 секунд, тело до 1 MiB. Повтор event_id с тем же нормализованным содержимым без эффекта, с
+        другим — 409. Commit до ответа 200. Не настроенный секрет — 503.
       parameters:
       - name: X-Webhook-Timestamp
         in: header
@@ -1297,6 +1314,16 @@ paths:
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - accepted
+                properties:
+                  accepted:
+                    type: boolean
+                    const: true
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -1318,12 +1345,18 @@ paths:
           $ref: '#/components/responses/InternalError'
         default:
           $ref: '#/components/responses/InternalError'
+        '503':
+          description: Источник webhook не настроен или временно недоступна БД
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
     CourseStatus:
       type: string
-      description: DRAFT → ACTIVE → CLOSED. Студент видит только свои ACTIVE/CLOSED курсы. CLOSED запрещает новые
-        сдачи.
+      description: DRAFT → ACTIVE → CLOSED. Студент видит только свои ACTIVE/CLOSED курсы. CLOSED запрещает
+        новые сдачи.
       enum:
       - ACTIVE
       - CLOSED
@@ -1331,8 +1364,8 @@ components:
       example: ACTIVE
     SubmissionStatus:
       type: string
-      description: SUBMITTED соответствует PENDING последнего запуска; остальные статусы совпадают с ним. Retry
-        создаёт новый запуск.
+      description: SUBMITTED соответствует PENDING последнего запуска; остальные статусы совпадают с ним.
+        Retry создаёт новый запуск.
       enum:
       - SUBMITTED
       - PROCESSING
@@ -1556,7 +1589,8 @@ components:
           format: uri
           nullable: true
       additionalProperties: false
-      description: 'date_end >= date_start; PATCH проверяет итоговое состояние. После первой сдачи date_start неизменяем, submit_limit нельзя уменьшать, date_end можно только продлить.'
+      description: date_end >= date_start; PATCH проверяет итоговое состояние. После первой сдачи date_start
+        неизменяем, submit_limit нельзя уменьшать, date_end можно только продлить.
     AssignmentEdit:
       type: object
       minProperties: 1
@@ -1582,7 +1616,8 @@ components:
           format: uri
           nullable: true
       additionalProperties: false
-      description: 'date_end >= date_start; PATCH проверяет итоговое состояние. После первой сдачи date_start неизменяем, submit_limit нельзя уменьшать, date_end можно только продлить.'
+      description: date_end >= date_start; PATCH проверяет итоговое состояние. После первой сдачи date_start
+        неизменяем, submit_limit нельзя уменьшать, date_end можно только продлить.
     Assignments:
       type: object
       required:
@@ -1639,8 +1674,8 @@ components:
           type: integer
           minimum: 1
           readOnly: true
-      description: Неизменяемая принятая попытка. Статус отражает последний CheckRun; оценки доступны отдельной
-        коллекцией.
+      description: Неизменяемая принятая попытка. Статус отражает последний CheckRun; оценки доступны
+        отдельной коллекцией.
     SubmissionCreate:
       type: object
       required:
@@ -1718,7 +1753,8 @@ components:
           type: string
           format: uuid
           readOnly: true
-      description: Ручная оценка. Последняя по (created_at, id) — текущая; автоматический результат хранится в CheckRun.
+      description: Ручная оценка. Последняя по (created_at, id) — текущая; автоматический результат хранится
+        в CheckRun.
     ReviewCreate:
       type: object
       required:
@@ -1990,18 +2026,24 @@ components:
           - COMPLETED
           - FAILED
         result:
-          type: object
+          type:
+          - object
+          - 'null'
           additionalProperties: true
         artifacts_url:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uri
           pattern: ^https?://
         snapshot:
-          $ref: '#/components/schemas/SourceSnapshot'
+          anyOf:
+          - $ref: '#/components/schemas/SourceSnapshot'
+          - type: 'null'
       additionalProperties: false
-      description: COMPLETED требует result; для check также snapshot в событии или ранее сохранённый. snapshot.submission_id
-        обязан совпасть со сдачей запуска; сохранённый снимок неизменяем. Терминальное состояние не откатывается.
-        Повтор event_id с другим телом — 409.
+      description: COMPLETED требует result; для check также snapshot в событии или ранее сохранённый.
+        snapshot.submission_id обязан совпасть со сдачей запуска; сохранённый снимок неизменяем. Терминальное
+        состояние не откатывается. Повтор event_id с другим телом — 409.
     SimilarityEvent:
       type: object
       required:
@@ -2026,16 +2068,19 @@ components:
           - COMPLETED
           - FAILED
         result:
-          type: object
+          type:
+          - object
+          - 'null'
           additionalProperties: true
         artifacts_url:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uri
           pattern: ^https?://
       additionalProperties: false
-      description: COMPLETED требует result; для check также snapshot в событии или ранее сохранённый. snapshot.submission_id
-        обязан совпасть со сдачей запуска; сохранённый снимок неизменяем. Терминальное состояние не откатывается.
-        Повтор event_id с другим телом — 409.
+      description: COMPLETED требует result. Терминальный результат неизменяем; поздний PROCESSING игнорируется.
+        Повтор event_id с другим нормализованным содержимым — 409. Оценки не изменяются.
   parameters:
     Id:
       name: id
@@ -2081,9 +2126,9 @@ components:
     Sort:
       name: sort
       in: query
-      description: 'поле:asc|desc. Default created_at:desc, для сдач submitted_at:desc. created_at/updated_at; title
-        для курсов/заданий; submitted_at для сдач. Вторичный ключ id (Enrollment: student_id). Неверное значение
-        — 422.'
+      description: 'поле:asc|desc. Default created_at:desc, для сдач submitted_at:desc. created_at/updated_at;
+        title для курсов/заданий; submitted_at для сдач. Вторичный ключ id (Enrollment: student_id). Неверное
+        значение — 422.'
       schema:
         type: string
         example: created_at:desc

@@ -116,7 +116,7 @@
 <text x="52" y="1451" font-family="monospace" font-size="13">PK FK similarity_run_id: CHAR(32)</text>
 <text x="52" y="1470" font-family="monospace" font-size="13">PK FK snapshot_id: CHAR(32)</text>
 <text x="52" y="1489" font-family="monospace" font-size="13">position: INTEGER</text>
-<rect x="590" y="1400" width="500" height="270" rx="8" fill="white" stroke="#334155"/>
+<rect x="590" y="1400" width="500" height="289" rx="8" fill="white" stroke="#334155"/>
 <rect x="590" y="1400" width="500" height="32" rx="8" fill="#dbeafe"/>
 <text x="602" y="1422" font-family="sans-serif" font-size="18" font-weight="bold">outbox</text>
 <text x="602" y="1451" font-family="monospace" font-size="13">aggregate_id: CHAR(32)</text>
@@ -131,6 +131,7 @@
 <text x="602" y="1622" font-family="monospace" font-size="13">PK id: CHAR(32)</text>
 <text x="602" y="1641" font-family="monospace" font-size="13">created_at: DATETIME</text>
 <text x="602" y="1660" font-family="monospace" font-size="13">updated_at: DATETIME</text>
+<text x="602" y="1679" font-family="monospace" font-size="13">stopped_at: DATETIME NULL</text>
 <rect x="1140" y="1400" width="500" height="137" rx="8" fill="white" stroke="#334155"/>
 <rect x="1140" y="1400" width="500" height="32" rx="8" fill="#dbeafe"/>
 <text x="1152" y="1422" font-family="sans-serif" font-size="18" font-weight="bold">inbox</text>
