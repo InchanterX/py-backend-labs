@@ -408,3 +408,6 @@ task_scheduler_log.*
 .pytest_cache
 .mypy_cache
 .env
+
+# Local development notes
+/course-service/docs/temp.md
