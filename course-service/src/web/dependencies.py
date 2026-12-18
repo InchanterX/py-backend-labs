@@ -29,8 +29,7 @@ async def get_current_user(
     try:
         return await provider.authenticate(credentials.credentials if credentials else None)
     except AuthenticationError as exc:
-        raise HTTPException(401, detail=exc.code, headers={
-                            "WWW-Authenticate": "Bearer"}) from exc
+        raise HTTPException(401, detail=exc.code, headers={"WWW-Authenticate": "Bearer"}) from exc
     except IdentityUnavailableError as exc:
         raise HTTPException(503, detail="UPSTREAM_UNAVAILABLE") from exc
 

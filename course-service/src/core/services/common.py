@@ -95,8 +95,7 @@ class Service:
         create: Callable[[], Awaitable[Any]],
     ):
         digest = hashlib.sha256(
-            json.dumps(encode(body), sort_keys=True,
-                       separators=(",", ":")).encode()
+            json.dumps(encode(body), sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()
         await uow.lock(f"idempotency:{self.user.user_id}:POST:{path}:{key}")
         matches = await uow.idempotency.find(
@@ -121,8 +120,7 @@ class Service:
         return result
 
     async def queue(self, uow: UnitOfWork, aggregate_id: UUID, event_type: str, payload: dict):
-        message = e.OutboxMessage(
-            aggregate_id=aggregate_id, event_type=event_type, payload={})
+        message = e.OutboxMessage(aggregate_id=aggregate_id, event_type=event_type, payload={})
         message.payload = encode(
             {
                 "event_id": message.id,
@@ -144,8 +142,7 @@ async def query_page(uow, resource, user, page, fields=(), default="created_at",
         or parts[0] not in {"created_at", "updated_at", *fields}
         or parts[1] not in {"asc", "desc"}
     ):
-        raise DomainError(422, "VALIDATION_ERROR",
-                          "Invalid sort field or direction")
+        raise DomainError(422, "VALIDATION_ERROR", "Invalid sort field or direction")
     return await uow.pages.fetch(
         resource, user, page.offset, page.limit, parts[0], parts[1] == "desc", filters
     )

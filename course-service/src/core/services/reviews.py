@@ -10,10 +10,8 @@ class ReviewsService(Service):
 
             async def create():
                 if not await uow.checks.find(submission_id=submission_id, status="COMPLETED"):
-                    raise DomainError(409, "INVALID_STATE",
-                                      "A completed check is required")
-                row = e.Review(submission_id=submission_id,
-                               author_id=self.user.user_id, **data)
+                    raise DomainError(409, "INVALID_STATE", "A completed check is required")
+                row = e.Review(submission_id=submission_id, author_id=self.user.user_id, **data)
                 await uow.reviews.add(row)
                 return row
 
@@ -45,8 +43,7 @@ class ReviewsService(Service):
                 key=lambda r: (r.created_at, r.id),
             )
             if latest.id != row.id:
-                raise DomainError(409, "INVALID_STATE",
-                                  "Only the current review can be edited")
+                raise DomainError(409, "INVALID_STATE", "Only the current review can be edited")
             for k, v in data.items():
                 setattr(row, k, v)
             row.updated_at = e.utcnow()

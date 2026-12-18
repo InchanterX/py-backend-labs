@@ -14,15 +14,14 @@ from src.infrastructure.postgres.database import Database
 
 logger = logging.getLogger(__name__)
 
-"""
-contextmanager and asynccontextmanager transform function to a contextmanager (as with for example)
-so the begining and the end will be guaranted to be executed.
-Async manager used for async functions with async body.
-"""
+# contextmanager and asynccontextmanager transform function to a contextmanager (as with for
+# example)
+# so the begining and the end will be guaranted to be executed.
+# Async manager used for async functions with async body.
 
 
 @asynccontextmanager
-async def lifespan_service_router(app: FastAPI):
+async def lifespan_service_router(_app: FastAPI):
     logger.debug("Lifespan course service router startup")
     try:
         yield
@@ -60,13 +59,11 @@ async def lifespan_app(app: FastAPI):
         if settings.provider == "mock":
             user = CurrentUser(
                 settings.mock_user_id,
-                frozenset(Role(role.strip())
-                          for role in settings.mock_roles.split(",")),
+                frozenset(Role(role.strip()) for role in settings.mock_roles.split(",")),
             )
             app.state.identity_provider = MockIdentityProvider(user)
         else:
-            app.state.identity_provider = KeycloakIdentityProvider(
-                settings, client)
+            app.state.identity_provider = KeycloakIdentityProvider(settings, client)
         runner = None
         if config.outbox_enabled:
             sender = HttpEventSender(

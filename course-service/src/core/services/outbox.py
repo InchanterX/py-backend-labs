@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 from src.core.delivery import DeliveryError, DeliveryFailure
 from src.core.entities import OutboxMessage, utcnow
-from src.core.ports import EventSender, UnitOfWorkFactory
+from src.core.ports import BoundedEventSender, EventSender, UnitOfWorkFactory
 from src.core.transactions import transaction
 
 logger = logging.getLogger(__name__)
@@ -80,8 +80,7 @@ class OutboxProcessor:
                 row.last_error = None
             else:
                 row.next_attempt_at = now + timedelta(
-                    seconds=max(self.retry_delay(
-                        row.attempts), retry_after or 0)
+                    seconds=max(self.retry_delay(row.attempts), retry_after or 0)
                 )
                 row.last_error = error
                 if not retryable:
@@ -102,7 +101,15 @@ class OutboxProcessor:
         retry_after = None
         try:
             # No transaction remains open during network I/O.
-            async with asyncio.timeout(self.send_timeout_seconds):
+            # A bounded adapter must observe its own timeout to update its breaker.
+            # Keep the outer guard for senders without an equally strict deadline.
+            timeout: float | None = self.send_timeout_seconds
+            if (
+                isinstance(self.sender, BoundedEventSender)
+                and self.sender.timeout_seconds <= self.send_timeout_seconds
+            ):
+                timeout = None
+            async with asyncio.timeout(timeout):
                 await self.sender.send(message)
         except TimeoutError:
             error = DeliveryFailure.TIMEOUT.value
@@ -110,7 +117,7 @@ class OutboxProcessor:
             error = exc.code
             retryable = exc.retryable
             retry_after = exc.retry_after
-        except Exception:
+        except Exception:  # pylint: disable=broad-exception-caught
             # Never persist raw exceptions: they may contain URLs, tokens or bodies.
             error = DeliveryFailure.SEND_FAILED.value
         if error is not None:

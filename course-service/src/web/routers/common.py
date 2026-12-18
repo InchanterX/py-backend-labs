@@ -6,8 +6,7 @@ from src.core.schemas import Error, IdempotencyKey, PageParams
 
 API_PREFIX = "/api/v1"
 
-IdempotencyKeyHeader = Annotated[IdempotencyKey,
-                                 Header(alias="Idempotency-Key")]
+IdempotencyKeyHeader = Annotated[IdempotencyKey, Header(alias="Idempotency-Key")]
 
 
 def page_params(

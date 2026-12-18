@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: Course service
   version: 1.1.0
@@ -69,6 +69,10 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
       x-roles:
       - admin
       - professor
@@ -166,6 +170,8 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
       x-roles:
       - admin
       - professor
@@ -336,6 +342,8 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
       x-roles:
       - admin
       - professor
@@ -472,6 +480,10 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
       x-roles:
       - admin
       - professor
@@ -511,6 +523,8 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
       x-roles:
       - admin
       - professor
@@ -679,6 +693,10 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
       parameters:
       - $ref: '#/components/parameters/Offset'
       - $ref: '#/components/parameters/Limit'
@@ -730,6 +748,8 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
       x-roles:
       - admin
       - professor
@@ -769,6 +789,8 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
       x-roles:
       - admin
       - professor
@@ -861,6 +883,8 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
       x-roles:
       - admin
       - professor
@@ -901,6 +925,8 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
       x-roles:
       - admin
       - professor
@@ -991,6 +1017,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
       parameters:
       - $ref: '#/components/parameters/Offset'
       - $ref: '#/components/parameters/Limit'
@@ -1075,6 +1103,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/v1/similarity-runs:
     post:
       tags:
@@ -1111,6 +1141,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         default:
           $ref: '#/components/responses/InternalError'
+        '404':
+          $ref: '#/components/responses/NotFound'
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -1152,6 +1184,10 @@ paths:
           $ref: '#/components/responses/GatewayTimeout'
         default:
           $ref: '#/components/responses/InternalError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
       parameters:
       - $ref: '#/components/parameters/Offset'
       - $ref: '#/components/parameters/Limit'
@@ -1199,6 +1235,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         default:
           $ref: '#/components/responses/InternalError'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/v1/health:
     get:
       tags:
@@ -1391,10 +1429,11 @@ components:
           minLength: 15
           maxLength: 255
         description:
-          type: string
+          type:
+          - string
+          - 'null'
           minLength: 32
           maxLength: 4096
-          nullable: true
         teacher_id:
           type: string
           format: uuid
@@ -1419,10 +1458,11 @@ components:
           minLength: 15
           maxLength: 255
         description:
-          type: string
+          type:
+          - string
+          - 'null'
           minLength: 32
           maxLength: 4096
-          nullable: true
         teacher_id:
           type: string
           format: uuid
@@ -1440,10 +1480,11 @@ components:
           minLength: 15
           maxLength: 255
         description:
-          type: string
+          type:
+          - string
+          - 'null'
           minLength: 32
           maxLength: 4096
-          nullable: true
         teacher_id:
           type: string
           format: uuid
@@ -1526,8 +1567,9 @@ components:
           type: string
           minLength: 1
         description:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
         course_id:
           type: string
           format: uuid
@@ -1545,9 +1587,10 @@ components:
           format: date
           description: Дата окончания приёма решений (не раньше `date_start`)
         materials_url:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uri
-          nullable: true
         created_at:
           type: string
           format: date-time
@@ -1569,8 +1612,9 @@ components:
           type: string
           minLength: 1
         description:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
         course_id:
           type: string
           format: uuid
@@ -1585,9 +1629,10 @@ components:
           type: string
           format: date
         materials_url:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uri
-          nullable: true
       additionalProperties: false
       description: date_end >= date_start; PATCH проверяет итоговое состояние. После первой сдачи date_start
         неизменяем, submit_limit нельзя уменьшать, date_end можно только продлить.
@@ -1599,8 +1644,9 @@ components:
           type: string
           minLength: 1
         description:
-          type: string
-          nullable: true
+          type:
+          - string
+          - 'null'
         submit_limit:
           type: integer
           minimum: 3
@@ -1612,9 +1658,10 @@ components:
           type: string
           format: date
         materials_url:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uri
-          nullable: true
       additionalProperties: false
       description: date_end >= date_start; PATCH проверяет итоговое состояние. После первой сдачи date_start
         неизменяем, submit_limit нельзя уменьшать, date_end можно только продлить.
@@ -1888,14 +1935,16 @@ components:
         status: &id003
           $ref: '#/components/schemas/RunStatus'
         result: &id004
-          type: object
+          type:
+          - object
+          - 'null'
           additionalProperties: true
-          nullable: true
         artifacts_url: &id005
-          type: string
+          type:
+          - string
+          - 'null'
           format: uri
           pattern: ^https?://
-          nullable: true
         created_at: &id006
           type: string
           format: date-time
@@ -1906,9 +1955,10 @@ components:
           type: string
           format: uuid
         snapshot_id:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uuid
-          nullable: true
       additionalProperties: false
     SimilarityRun:
       type: object

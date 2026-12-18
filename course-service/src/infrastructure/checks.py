@@ -1,6 +1,5 @@
 """Read external check results; durable command delivery belongs to Outbox."""
 
-import asyncio
 from uuid import UUID
 
 import httpx
@@ -28,16 +27,14 @@ class HttpCheckResultClient:
         self.client = client
         self.base_url = base_url
         self.timeout = timeout
-        self.policy = HttpPolicy(
-            concurrency, failure_threshold, recovery_seconds)
+        self.policy = HttpPolicy(concurrency, failure_threshold, recovery_seconds)
         self.semaphore = self.policy.semaphore
         self.connect_timeout = connect_timeout
         self.pool_timeout = pool_timeout
 
     async def fetch_result(self, run_id: UUID) -> dict:
         if self.base_url is None:
-            raise DomainError(503, "UPSTREAM_UNAVAILABLE",
-                              "Check service URL is not configured")
+            raise DomainError(503, "UPSTREAM_UNAVAILABLE", "Check service URL is not configured")
 
         base_url = self.base_url
 
@@ -59,20 +56,17 @@ class HttpCheckResultClient:
                 if data["artifacts_url"] is not None:
                     data["artifacts_url"] = str(data["artifacts_url"])
                 if data["snapshot"] is not None:
-                    data["snapshot"]["storage_url"] = str(
-                        data["snapshot"]["storage_url"])
+                    data["snapshot"]["storage_url"] = str(data["snapshot"]["storage_url"])
                 return data
             except httpx.TimeoutException as exc:
                 raise DeliveryError(DeliveryFailure.TIMEOUT) from exc
             except httpx.RequestError as exc:
                 raise DeliveryError(DeliveryFailure.SEND_FAILED) from exc
             except (ValidationError, ValueError) as exc:
-                raise DeliveryError(
-                    DeliveryFailure.INVALID_RESPONSE, retryable=False) from exc
+                raise DeliveryError(DeliveryFailure.INVALID_RESPONSE, retryable=False) from exc
 
         try:
-            async with asyncio.timeout(self.timeout):
-                return await self.policy.execute(fetch)
+            return await self.policy.execute(fetch, timeout=self.timeout)
         except TimeoutError as exc:
             raise DomainError(504, "UPSTREAM_TIMEOUT") from exc
         except DeliveryError as exc:

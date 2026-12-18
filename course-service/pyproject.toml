@@ -22,6 +22,11 @@ dependencies = [
 
 [tool.uv]
 package = false
+# The code generator pins isort < 9; keep its optional environment separate.
+conflicts = [
+    [{ group = "codegen" }, { group = "lint" }],
+    [{ group = "codegen" }, { group = "dev" }],
+]
 
 [project.scripts]
 py-backend-service = "py_backend_service:main"
@@ -52,6 +57,9 @@ dev = [
     { include-group = "test" },
     { include-group = "lint" },
 ]
+codegen = [
+    "fastapi-code-generator>=0.8.1",
+]
 
 [tool.mypy]
 python_version = "3.13"
@@ -80,6 +88,7 @@ show_missing = true
 fail_under = 80
 
 [tool.black]
+target-version = ["py313"]
 line-length = 100
 
 [tool.isort]
@@ -112,7 +121,7 @@ ignore = ["CVS"]
 ignore-patterns = ["^\\.#"]
 jobs = 1
 limit-inference-results = 100
-persistent = true
+persistent = false
 py-version = "3.13"
 
 [tool.pylint.basic]
@@ -124,6 +133,8 @@ class-naming-style = "PascalCase"
 const-naming-style = "UPPER_CASE"
 docstring-min-length = -1
 function-naming-style = "snake_case"
+allowed-redefined-builtins = ["id"]
+
 good-names = ["i", "j", "k", "ex", "Run", "_"]
 inlinevar-naming-style = "any"
 method-naming-style = "snake_case"
@@ -170,7 +181,9 @@ logging-modules = ["logging"]
 
 [tool.pylint."messages control"]
 confidence = ["HIGH", "CONTROL_FLOW", "INFERENCE", "INFERENCE_FAILURE", "UNDEFINED"]
-disable = ["raw-checker-failed", "bad-inline-option", "locally-disabled", "file-ignored", "suppressed-message", "useless-suppression", "deprecated-pragma", "use-symbolic-message-instead", "use-implicit-booleaness-not-comparison-to-string", "use-implicit-booleaness-not-comparison-to-zero"]
+# API schemas, ports and injected adapters are intentionally declarative.
+# Pylint 4/astroid misinfers PEP 695 generic subscriptions; mypy checks those.
+disable = ["raw-checker-failed", "bad-inline-option", "locally-disabled", "file-ignored", "suppressed-message", "useless-suppression", "deprecated-pragma", "use-symbolic-message-instead", "use-implicit-booleaness-not-comparison-to-string", "use-implicit-booleaness-not-comparison-to-zero", "missing-module-docstring", "missing-class-docstring", "missing-function-docstring", "too-few-public-methods", "too-many-arguments", "too-many-positional-arguments", "too-many-instance-attributes", "too-many-boolean-expressions", "too-many-locals", "duplicate-code", "unsubscriptable-object", "unnecessary-ellipsis"]
 
 [tool.pylint.method_args]
 timeout-methods = ["requests.api.delete", "requests.api.get", "requests.api.head", "requests.api.options", "requests.api.patch", "requests.api.post", "requests.api.put", "requests.api.request"]

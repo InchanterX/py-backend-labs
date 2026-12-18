@@ -43,7 +43,7 @@ async def http_error(request: Request, exc: Exception):
     return response(request, exc.status_code, code, str(exc.detail), exc.headers)
 
 
-async def validation_error(request: Request, exc: Exception):
+async def validation_error(request: Request, _exc: Exception):
     return response(request, 422, "VALIDATION_ERROR", "Request validation failed")
 
 
@@ -62,8 +62,7 @@ class RequestContextMiddleware:
             identifier = uuid4()
         scope.setdefault("state", {})["request_id"] = identifier
         token = request_id.set(identifier)
-        logger.debug("request_id=%s method=%s path=%s",
-                     identifier, scope["method"], scope["path"])
+        logger.debug("request_id=%s method=%s path=%s", identifier, scope["method"], scope["path"])
         started = False
 
         async def send_with_id(message):
@@ -73,23 +72,20 @@ class RequestContextMiddleware:
                 message["headers"] = [
                     (k, v) for k, v in message.get("headers", []) if k.lower() != b"x-request-id"
                 ]
-                message["headers"].append(
-                    (b"x-request-id", str(identifier).encode()))
+                message["headers"].append((b"x-request-id", str(identifier).encode()))
             await send(message)
 
         try:
             await self.app(scope, receive, send_with_id)
-        except Exception:
-            logger.exception(
-                "Unhandled request failure request_id=%s", identifier)
+        except Exception:  # pylint: disable=broad-exception-caught
+            logger.exception("Unhandled request failure request_id=%s", identifier)
             if started:
                 raise
-            error = response(Request(scope), 500,
-                             "INTERNAL_ERROR", "Internal server error")
+            error = response(Request(scope), 500, "INTERNAL_ERROR", "Internal server error")
             await error(scope, receive, send_with_id)
         finally:
             request_id.reset(token)
 
 
-async def storage_error(request: Request, exc: Exception):
+async def storage_error(request: Request, _exc: Exception):
     return response(request, 409, "CONFLICT", "Database constraint conflict")

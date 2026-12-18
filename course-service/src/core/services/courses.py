@@ -13,8 +13,7 @@ class CoursesService(Service):
 
             async def create():
                 if data.get("status", "DRAFT") != "DRAFT":
-                    raise DomainError(409, "INVALID_STATE",
-                                      "Course must start in DRAFT")
+                    raise DomainError(409, "INVALID_STATE", "Course must start in DRAFT")
                 row = e.Course(**data)
                 await uow.courses.add(row)
                 return row

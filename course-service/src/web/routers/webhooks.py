@@ -35,8 +35,7 @@ def contract(model):
             }
             for name, description in [
                 ("X-Webhook-Timestamp", "Unix seconds, included in the HMAC"),
-                ("X-Webhook-Signature",
-                 "sha256=<hex>; HMAC-SHA256(timestamp + '.' + raw body)"),
+                ("X-Webhook-Signature", "sha256=<hex>; HMAC-SHA256(timestamp + '.' + raw body)"),
             ]
         ],
     }

@@ -14,8 +14,7 @@ from src.web.routers.common import (
     error_responses,
 )
 
-UseCases = Annotated[SimilaritiesService, Depends(
-    service_dependency(SimilaritiesService))]
+UseCases = Annotated[SimilaritiesService, Depends(service_dependency(SimilaritiesService))]
 similarities_router = APIRouter(prefix=API_PREFIX, tags=["Similarity"])
 
 

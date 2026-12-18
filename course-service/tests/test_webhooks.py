@@ -27,16 +27,13 @@ OTHER = "similarity-secret-" + "b" * 32
 
 
 def signed(client, payload, kind="check", timestamp=None, secret=SECRET):
-    body = payload if isinstance(
-        payload, bytes) else json.dumps(payload).encode()
+    body = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
     stamp = str(int(time.time()) if timestamp is None else timestamp)
-    signature = hmac.new(secret.encode(), stamp.encode() +
-                         b"." + body, hashlib.sha256).hexdigest()
+    signature = hmac.new(secret.encode(), stamp.encode() + b"." + body, hashlib.sha256).hexdigest()
     return client.post(
         "/api/v1/webhooks/" + kind + "-events",
         content=body,
-        headers={"X-Webhook-Timestamp": stamp,
-                 "X-Webhook-Signature": "sha256=" + signature},
+        headers={"X-Webhook-Timestamp": stamp, "X-Webhook-Signature": "sha256=" + signature},
     )
 
 
@@ -82,8 +79,7 @@ def test_signed_full_cycle(webhook_config, app, app_client, actors, setup_course
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             processor = OutboxProcessor(
                 app.state.uow_factory,
-                HttpEventSender(client, "https://checks.test",
-                                "https://sim.test"),
+                HttpEventSender(client, "https://checks.test", "https://sim.test"),
             )
             assert await processor.run_once()
             assert not await processor.run_once()
@@ -92,33 +88,25 @@ def test_signed_full_cycle(webhook_config, app, app_client, actors, setup_course
     assert len(commands) == 1
     assert signed(app_client, payload).status_code == 200
     assert signed(app_client, payload).status_code == 200
-    assert app_client.get(
-        f"/api/v1/submissions/{sid}").json()["status"] == "COMPLETED"
+    assert app_client.get(f"/api/v1/submissions/{sid}").json()["status"] == "COMPLETED"
     actors("teacher")
-    review = post(
-        app_client, f"/api/v1/submissions/{sid}/review", {"feedback": "OK", "mark": 90})
+    review = post(app_client, f"/api/v1/submissions/{sid}/review", {"feedback": "OK", "mark": 90})
     assert review.status_code == 201
     # A late progress event is acknowledged but cannot revert a terminal run.
-    late = dict(payload, event_id=str(uuid4()),
-                status="PROCESSING", result=None)
+    late = dict(payload, event_id=str(uuid4()), status="PROCESSING", result=None)
     assert signed(app_client, late).status_code == 200
-    assert app_client.get(
-        f"/api/v1/submissions/{sid}").json()["status"] == "COMPLETED"
+    assert app_client.get(f"/api/v1/submissions/{sid}").json()["status"] == "COMPLETED"
     conflict = dict(payload, result={"passed": False})
     assert signed(app_client, conflict).status_code == 409
     conflict["event_id"] = str(uuid4())
     assert signed(app_client, conflict).status_code == 409
-    assert post(
-        app_client, f"/api/v1/submissions/{sid}/checks").status_code == 201
-    assert signed(app_client, dict(
-        payload, event_id=str(uuid4()))).status_code == 200
-    assert app_client.get(
-        f"/api/v1/submissions/{sid}").json()["status"] == "SUBMITTED"
+    assert post(app_client, f"/api/v1/submissions/{sid}/checks").status_code == 201
+    assert signed(app_client, dict(payload, event_id=str(uuid4()))).status_code == 200
+    assert app_client.get(f"/api/v1/submissions/{sid}").json()["status"] == "SUBMITTED"
 
 
 def test_signature_and_validation(webhook_config, app_client):
-    assert app_client.post("/api/v1/webhooks/check-events",
-                           json={}).status_code == 401
+    assert app_client.post("/api/v1/webhooks/check-events", json={}).status_code == 401
     assert signed(app_client, {}, timestamp=0).status_code == 401
     assert signed(app_client, {}, secret=OTHER).status_code == 401
     assert signed(app_client, b"{invalid").status_code == 422
@@ -149,8 +137,7 @@ def test_inbox_rollback_and_retry(
     with monkeypatch.context() as patch:
         patch.setattr(SqlRepository, "add", fail)
         assert signed(app_client, payload).status_code == 500
-    assert app_client.get(
-        f"/api/v1/submissions/{sid}").json()["status"] == "SUBMITTED"
+    assert app_client.get(f"/api/v1/submissions/{sid}").json()["status"] == "SUBMITTED"
     assert signed(app_client, payload).status_code == 200
 
     async def inspect():
@@ -197,16 +184,13 @@ async def test_breaker_recovery_and_bulkhead():
 async def test_delivery_classification(status, retryable):
     from src.core.entities import OutboxMessage
 
-    message = OutboxMessage(aggregate_id=uuid4(),
-                            event_type="CodeCheckRequested", payload={})
+    message = OutboxMessage(aggregate_id=uuid4(), event_type="CodeCheckRequested", payload={})
     async with httpx.AsyncClient(
         transport=httpx.MockTransport(
-            lambda request: httpx.Response(
-                status, headers={"Retry-After": "120"})
+            lambda request: httpx.Response(status, headers={"Retry-After": "120"})
         )
     ) as client:
-        sender = HttpEventSender(
-            client, "https://checks.test", "https://sim.test")
+        sender = HttpEventSender(client, "https://checks.test", "https://sim.test")
         with pytest.raises(DeliveryError) as error:
             await sender.send(message)
         assert error.value.retryable == retryable
@@ -224,8 +208,7 @@ def test_similarity_results(webhook_config, app_client, actors, setup_course):
         snapshots.append(payload["snapshot"]["id"])
     actors("teacher")
     run = post(
-        app_client, "/api/v1/similarity-runs", {
-            "assignment_id": aid, "snapshot_ids": snapshots}
+        app_client, "/api/v1/similarity-runs", {"assignment_id": aid, "snapshot_ids": snapshots}
     ).json()
     payload = {
         "event_id": str(uuid4()),
@@ -235,21 +218,16 @@ def test_similarity_results(webhook_config, app_client, actors, setup_course):
         "result": {"similarity": 0.1},
         "artifacts_url": "https://storage.test/similarity",
     }
-    assert signed(app_client, payload, "similarity",
-                  secret=SECRET).status_code == 401
-    assert signed(app_client, payload, "similarity",
-                  secret=OTHER).status_code == 200
-    assert signed(app_client, payload, "similarity",
-                  secret=OTHER).status_code == 200
+    assert signed(app_client, payload, "similarity", secret=SECRET).status_code == 401
+    assert signed(app_client, payload, "similarity", secret=OTHER).status_code == 200
+    assert signed(app_client, payload, "similarity", secret=OTHER).status_code == 200
     result = app_client.get("/api/v1/similarity-runs/" + run["id"]).json()
     assert result["status"] == "COMPLETED"
     assert result["result"] == {"similarity": 0.1}
-    assert app_client.get(
-        f"/api/v1/submissions/{sid}/review").json()["data"] == []
+    assert app_client.get(f"/api/v1/submissions/{sid}/review").json()["data"] == []
     payload["event_id"] = str(uuid4())
     payload["status"] = "FAILED"
-    assert signed(app_client, payload, "similarity",
-                  secret=OTHER).status_code == 409
+    assert signed(app_client, payload, "similarity", secret=OTHER).status_code == 409
 
 
 def test_concurrent_inbox(webhook_config, app, app_client, actors, setup_course):
@@ -266,8 +244,7 @@ def test_concurrent_inbox(webhook_config, app, app_client, actors, setup_course)
         service = InboxService(app.state.uow_factory)
         await asyncio.gather(
             *(
-                service.handle("check", parsed.event_id,
-                               parsed.run_id, data, "a" * 64)
+                service.handle("check", parsed.event_id, parsed.run_id, data, "a" * 64)
                 for _ in range(6)
             )
         )
@@ -276,13 +253,11 @@ def test_concurrent_inbox(webhook_config, app, app_client, actors, setup_course)
             assert len(await uow.snapshots.find()) == 1
 
     app_client.portal.call(concurrent)
-    assert app_client.get(
-        f"/api/v1/submissions/{sid}").json()["status"] == "COMPLETED"
+    assert app_client.get(f"/api/v1/submissions/{sid}").json()["status"] == "COMPLETED"
 
 
 async def test_bulkhead_limits_and_cancelled_probe():
-    policy = HttpPolicy(concurrency=2, failure_threshold=1,
-                        recovery_seconds=1, clock=lambda: 10)
+    policy = HttpPolicy(concurrency=2, failure_threshold=1, recovery_seconds=1, clock=lambda: 10)
     entered = 0
     peak = 0
     release = asyncio.Event()
@@ -318,17 +293,14 @@ async def test_stopped_outbox_and_retry_after(database):
     from tests.test_outbox import Clock, Sender, enqueue, read
 
     clock, sender = Clock(), Sender()
-    processor = OutboxProcessor(
-        database, sender, clock=clock, jitter=lambda low, high: high)
+    processor = OutboxProcessor(database, sender, clock=clock, jitter=lambda low, high: high)
     message = await enqueue(database, clock)
-    sender.failure = DeliveryError(
-        DeliveryFailure.HTTP_ERROR, 429, retry_after=120)
+    sender.failure = DeliveryError(DeliveryFailure.HTTP_ERROR, 429, retry_after=120)
     assert await processor.run_once()
     row = await read(database, message.id)
     assert (row.next_attempt_at - clock()).total_seconds() == 120
     clock.advance(120)
-    sender.failure = DeliveryError(
-        DeliveryFailure.HTTP_ERROR, 400, retryable=False)
+    sender.failure = DeliveryError(DeliveryFailure.HTTP_ERROR, 400, retryable=False)
     assert await processor.run_once()
     assert (await read(database, message.id)).stopped_at == clock()
     clock.advance(10000)

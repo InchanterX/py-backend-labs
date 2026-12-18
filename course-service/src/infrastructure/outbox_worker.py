@@ -24,8 +24,7 @@ class OutboxRunner:
         if self.task is not None and not self.task.done():
             raise RuntimeError("Outbox runner is already running")
         self.stopping.clear()
-        self.task = asyncio.create_task(
-            self.run(), name="course-service-outbox")
+        self.task = asyncio.create_task(self.run(), name="course-service-outbox")
 
     async def stop(self) -> None:
         self.stopping.set()
@@ -42,10 +41,9 @@ class OutboxRunner:
         while not self.stopping.is_set():
             try:
                 processed = await self.processor.run_once()
-            except Exception as exc:
+            except Exception as exc:  # pylint: disable=broad-exception-caught
                 # Leave failed claim/ack transactions recoverable through the lease.
-                logger.error("Outbox iteration failed type=%s",
-                             type(exc).__name__)
+                logger.error("Outbox iteration failed type=%s", type(exc).__name__)
                 processed = False
             if not processed and not self.stopping.is_set():
                 with suppress(TimeoutError):

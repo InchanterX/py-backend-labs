@@ -1,7 +1,7 @@
 """Engine ownership and PostgreSQL Unit of Work."""
 
 import hashlib
-from dataclasses import asdict, fields
+from dataclasses import asdict
 from datetime import datetime
 from typing import Any, Self
 from uuid import UUID
@@ -17,23 +17,8 @@ from src.core.ports import OutboxRepository
 from src.core.ports import PageReader as PageReaderPort
 from src.core.ports import Repository, StorageConflictError, UnitOfWork
 from src.infrastructure.postgres import models as m
-
-MAPPING = {
-    name: (getattr(m, cls), getattr(e, cls))
-    for name, cls in {
-        "courses": "Course",
-        "enrollments": "Enrollment",
-        "assignments": "Assignment",
-        "submissions": "Submission",
-        "snapshots": "SourceSnapshot",
-        "checks": "CheckRun",
-        "similarities": "SimilarityRun",
-        "reviews": "Review",
-        "outbox": "OutboxMessage",
-        "inbox": "InboxMessage",
-        "idempotency": "IdempotencyRecord",
-    }.items()
-}
+from src.infrastructure.postgres.mapping import MAPPING, domain
+from src.infrastructure.postgres.queries import PageReader
 
 
 def translate(exc: DBAPIError) -> Exception:
@@ -42,15 +27,6 @@ def translate(exc: DBAPIError) -> Exception:
     if getattr(exc.orig, "sqlstate", None) in {"55P03", "40P01", "40001", "57014"}:
         return DomainError(409, "CONCURRENT_MODIFICATION", "Concurrent operation; retry request")
     return DomainError(503, "DATABASE_UNAVAILABLE", "Database operation failed")
-
-
-def domain(row, entity):
-    values = {f.name: getattr(row, f.name)
-              for f in fields(entity) if f.name != "snapshot_ids"}
-    if entity is e.SimilarityRun:
-        values["snapshot_ids"] = tuple(
-            link.snapshot_id for link in row.snapshot_links)
-    return entity(**values)
 
 
 class SqlRepository:
@@ -71,8 +47,7 @@ class SqlRepository:
 
     async def find(self, *, for_update=False, **filters):
         statement = (
-            select(self.model).filter_by(
-                **filters).execution_options(populate_existing=True)
+            select(self.model).filter_by(**filters).execution_options(populate_existing=True)
         )
         if for_update:
             statement = statement.with_for_update()
@@ -113,8 +88,7 @@ class SqlOutboxRepository(SqlRepository):
                 m.OutboxMessage.published_at.is_(None),
                 m.OutboxMessage.stopped_at.is_(None),
                 m.OutboxMessage.next_attempt_at <= now,
-                (m.OutboxMessage.lease_until.is_(None) |
-                 (m.OutboxMessage.lease_until <= now)),
+                (m.OutboxMessage.lease_until.is_(None) | (m.OutboxMessage.lease_until <= now)),
             )
             .order_by(
                 m.OutboxMessage.next_attempt_at, m.OutboxMessage.created_at, m.OutboxMessage.id
@@ -156,8 +130,6 @@ class SqlUnitOfWork:
         for name in MAPPING:
             cls = SqlOutboxRepository if name == "outbox" else SqlRepository
             setattr(self, name, cls(self, name))
-        from src.infrastructure.postgres.queries import PageReader
-
         self.pages = PageReader(self)
 
     @property
@@ -219,8 +191,7 @@ class SqlUnitOfWork:
         await self.session.rollback()
 
     async def lock(self, name: str):
-        key = int.from_bytes(hashlib.sha256(name.encode()).digest()[
-                             :8], "big", signed=True)
+        key = int.from_bytes(hashlib.sha256(name.encode()).digest()[:8], "big", signed=True)
         await self.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
 
 
@@ -241,8 +212,7 @@ class Database:
         if null_pool:
             options["poolclass"] = NullPool
         else:
-            options.update(pool_size=pool_size,
-                           max_overflow=max_overflow, pool_pre_ping=True)
+            options.update(pool_size=pool_size, max_overflow=max_overflow, pool_pre_ping=True)
         self.engine = create_async_engine(url, **options)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
         self.lock_timeout_seconds = lock_timeout_seconds

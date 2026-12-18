@@ -45,31 +45,45 @@ class HttpPolicy:
         self.generation = 0
         self.lock = asyncio.Lock()
 
-    async def execute[T](self, operation: Callable[[], Awaitable[T]]) -> T:
-        async with self.semaphore:
-            async with self.lock:
-                now = self.clock()
-                if now < self.open_until or self.probing:
-                    raise DeliveryError(
-                        DeliveryFailure.CIRCUIT_OPEN, retry_after=max(
-                            0.1, self.open_until - now)
-                    )
-                probe = self.open_until > 0
-                self.probing = probe
-                generation = self.generation
-            try:
+    async def execute[T](
+        self, operation: Callable[[], Awaitable[T]], timeout: float | None = None
+    ) -> T:
+        deadline = asyncio.get_running_loop().time() + timeout if timeout is not None else None
+        # Waiting for capacity is bounded but is not a failure of the receiver.
+        async with asyncio.timeout_at(deadline):
+            await self.semaphore.acquire()
+        try:
+            return await self._execute(operation, deadline)
+        finally:
+            self.semaphore.release()
+
+    async def _execute[T](self, operation: Callable[[], Awaitable[T]], deadline: float | None) -> T:
+
+        async with self.lock:
+            now = self.clock()
+            if now < self.open_until or self.probing:
+                raise DeliveryError(
+                    DeliveryFailure.CIRCUIT_OPEN, retry_after=max(0.1, self.open_until - now)
+                )
+            probe = self.open_until > 0
+            self.probing = probe
+            generation = self.generation
+        try:
+            async with asyncio.timeout_at(deadline):
                 result = await operation()
-            except DeliveryError as exc:
-                await self.finish(generation, probe, exc.retryable)
-                raise
-            except BaseException:
-                async with self.lock:
-                    if generation == self.generation and probe:
-                        self.probing = False
-                raise
-            else:
-                await self.finish(generation, probe, False)
-                return result
+        except TimeoutError as exc:
+            await self.finish(generation, probe, True)
+            raise DeliveryError(DeliveryFailure.TIMEOUT) from exc
+        except DeliveryError as exc:
+            await self.finish(generation, probe, exc.retryable)
+            raise
+        except BaseException:
+            async with self.lock:
+                if generation == self.generation and probe:
+                    self.probing = False
+            raise
+        await self.finish(generation, probe, False)
+        return result
 
     async def finish(self, generation, probe, failed):
         async with self.lock:

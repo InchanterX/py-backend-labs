@@ -1,16 +1,14 @@
 from datetime import datetime
 from types import TracebackType
-from typing import Protocol, Self
+from typing import Protocol, Self, runtime_checkable
 from uuid import UUID
 
 from src.core import entities as e
 
 
 class Repository[T: e.Entity](Protocol):
-    async def get(self, entity_id: UUID, *,
-                  for_update: bool = False) -> T | None: ...
-    async def find(self, *, for_update: bool = False,
-                   **filters: object) -> list[T]: ...
+    async def get(self, entity_id: UUID, *, for_update: bool = False) -> T | None: ...
+    async def find(self, *, for_update: bool = False, **filters: object) -> list[T]: ...
 
     async def add(self, entity: T) -> None: ...
     async def save(self, entity: T) -> None: ...
@@ -31,9 +29,15 @@ class EventSender(Protocol):
         ...
 
 
+@runtime_checkable
+class BoundedEventSender(EventSender, Protocol):
+    """Sender owns a total deadline, including its queue and network operation."""
+
+    timeout_seconds: float
+
+
 class PageReader(Protocol):
-    async def fetch(self, resource, user, offset, limit,
-                    field, descending, filters) -> dict: ...
+    async def fetch(self, resource, user, offset, limit, field, descending, filters) -> dict: ...
 
 
 class UnitOfWork(Protocol):

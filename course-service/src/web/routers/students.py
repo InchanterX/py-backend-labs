@@ -14,8 +14,7 @@ from src.web.routers.common import (
     error_responses,
 )
 
-UseCases = Annotated[StudentsService, Depends(
-    service_dependency(StudentsService))]
+UseCases = Annotated[StudentsService, Depends(service_dependency(StudentsService))]
 students_router = APIRouter(prefix=API_PREFIX, tags=["Students"])
 
 

@@ -1,17 +1,76 @@
 # Course service
 
-Сервис курсов, заданий, сдач и оценок.
+Учебный backend для курсов, заданий, сдач, автоматических проверок и ручных оценок.
+Администратор управляет курсами, преподаватель — заданиями и оценками,
+студент отправляет решения и получает результаты.
 
-Целевая среда запуска - Linux-сервер или виртуальная машина.
-Требуются Python 3.13 и uv. Из каталога `course-service`:
+В репозитории реализован `course-service`. Каталоги `bff`, `code-coordinator`
+и `plagiarism-service` обозначают остальные компоненты системы.
+Проверки кода и сходства выполняют внешние сервисы; материалы и артефакты
+хранятся снаружи, здесь сохраняются их адреса. Учётные записи принадлежат Keycloak.
+
+Целевая среда запуска — Linux-сервер или виртуальная машина.
+Требуются Python 3.13, uv и Docker Compose для локальных баз данных.
+Все команды ниже выполняются из каталога `course-service`.
 
 ```bash
 cp .env.example .env
+uv sync --group dev
 docker compose up -d --wait postgres
-uv sync
 uv run alembic upgrade head
 uv run uvicorn src.main:app --host 0.0.0.0 --port 8000
 ```
+
+Настройки читаются из `.env` и переменных окружения. `DATABASE_URL` задаёт
+подключение к PostgreSQL; при использовании другого пароля в Compose обновите
+и `POSTGRES_PASSWORD`, и пароль в URL. Миграции применяются перед запуском сервиса.
+
+По умолчанию пример окружения включает `AUTH_PROVIDER=mock`: адаптер всегда
+возвращает пользователя из `AUTH_MOCK_USER_ID` с ролями `AUTH_MOCK_ROLES`.
+Для Keycloak задайте `AUTH_PROVIDER=keycloak`, `AUTH_KEYCLOAK_ISSUER`
+и `AUTH_KEYCLOAK_AUDIENCE`, а в запросах передавайте Bearer JWT.
+
+API доступно на `/api/v1`, состояние сервиса — `/api/v1/health`, Swagger — `/docs`,
+генерируемый контракт — `/openapi.json`. Согласованный контракт: [openapi.yaml](openapi.yaml).
+
+Для отправки команд включите `OUTBOX_ENABLED=true` и задайте `CHECKS_BASE_URL`
+и `SIMILARITY_BASE_URL`. Для получения результатов задайте разные
+`WEBHOOK_CHECK_SECRET` и `WEBHOOK_SIMILARITY_SECRET` длиной минимум 32 байта.
+Прочие таймауты и ограничения перечислены в [.env.example](.env.example).
+
+Тесты используют отдельную БД с именем, оканчивающимся на `_test`;
+каждый тест создаёт изолированную схему и удаляет её после завершения.
+Использовать основную БД в `TEST_DATABASE_URL` запрещено.
+
+```bash
+docker compose --profile test up -d --wait postgres-test
+uv run pytest -p no:cacheprovider
+```
+
+`TEST_DATABASE_URL` в `.env.example` соответствует тестовой БД Compose на порту 5433.
+При другой тестовой БД измените эту переменную. Тесты HTTP-отказов самостоятельно
+запускают временный сервер на свободном порту localhost и останавливают его.
+
+Проверки качества:
+
+```bash
+uv run ruff check src tests
+uv run black --check src tests
+uv run isort --check-only src tests
+uv run mypy src --check-untyped-defs
+uv run pylint src --rcfile pyproject.toml
+uv run radon cc src -s -a
+uv run radon mi src -s
+```
+
+Pylint проверяет ошибки и предупреждения; обязательные docstring и ограничения
+размера декларативных схем/портов отключены в настройках. Форматирование проверяют
+Black и isort, стиль — Ruff, типы — mypy. Исключения для динамических SQLAlchemy
+выражений и generic-типов пояснены в коде и конфигурации.
+
+`fastapi-code-generator` сохранён как необязательная зависимость группы `codegen`.
+Его зависимости требуют `isort < 9`, поэтому эта группа несовместима с `lint`/`dev`
+и не устанавливается при обычной подготовке среды разработки.
 
 ## ADR: архитектура и паттерны
 

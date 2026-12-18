@@ -27,8 +27,7 @@ class SubmissionsService(Service):
                 row = e.Submission(
                     **data,
                     student_id=self.user.user_id,
-                    attempt_no=max(
-                        (r.attempt_no for r in attempts), default=0) + 1,
+                    attempt_no=max((r.attempt_no for r in attempts), default=0) + 1,
                 )
                 run = e.CheckRun(submission_id=row.id)
                 await uow.submissions.add(row)

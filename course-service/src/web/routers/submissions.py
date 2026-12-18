@@ -15,8 +15,7 @@ from src.web.routers.common import (
     error_responses,
 )
 
-UseCases = Annotated[SubmissionsService, Depends(
-    service_dependency(SubmissionsService))]
+UseCases = Annotated[SubmissionsService, Depends(service_dependency(SubmissionsService))]
 submissions_router = APIRouter(prefix=API_PREFIX, tags=["Submissions"])
 
 

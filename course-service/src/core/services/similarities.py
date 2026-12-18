@@ -38,8 +38,7 @@ class SimilaritiesService(Service):
                         raise DomainError(409, "INVALID_STATE")
                     students.add(submission.student_id)
                     locations.append(snapshot.storage_url)
-                row = e.SimilarityRun(
-                    assignment_id=data["assignment_id"], snapshot_ids=tuple(ids))
+                row = e.SimilarityRun(assignment_id=data["assignment_id"], snapshot_ids=tuple(ids))
                 await uow.similarities.add(row)
                 await self.queue(
                     uow,

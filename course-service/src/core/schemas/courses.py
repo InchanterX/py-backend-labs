@@ -7,8 +7,7 @@ from pydantic import AwareDatetime, StringConstraints
 from src.core.schemas.common import BaseInputModel, BaseSchemaModel, Pagination, PatchModel
 
 CourseTitle = Annotated[str, StringConstraints(min_length=15, max_length=255)]
-CourseDescription = Annotated[str, StringConstraints(
-    min_length=32, max_length=4096)]
+CourseDescription = Annotated[str, StringConstraints(min_length=32, max_length=4096)]
 
 
 class CourseStatus(StrEnum):

@@ -4,24 +4,22 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, HttpUrl, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
-"""
-BaseSettings is a BaseModel object that search for the fields for itself in several sources:
-1. Explicitly given arguments (Settings(app=...))
-2. OS environment variabls
-3. .env file
-4. Default class values
-It allow to make a unified class that can be used in different envirments with different values.
-"""
-"""
-SettingsConfigDict is technicaly just a Dict but with determined keys that can be seen in IDE hints.
-Always assigns to model_config variable of a class to setup its behaviors.
-- env_file=".env" - read vars from file (route determines from the program starting point)
-- env_file_encoding="utf-8" - files' encoding
-- env_nested_delimiter="__" - how to split nesting levels
-- extra="ignore" - unrelated variables in .env are ignored.
-    APP__TITLE is mapped to app.title.
-"""
+# BaseSettings is a BaseModel object that search for the fields for itself in several sources:
+# 1. Explicitly given arguments (Settings(app=...))
+# 2. OS environment variabls
+# 3. .env file
+# 4. Default class values
+# It allow to make a unified class that can be used in different envirments with different values.
+# SettingsConfigDict is technicaly just a Dict but with determined keys that can be seen in IDE
+# hints.
+# Always assigns to model_config variable of a class to setup its behaviors.
+# - env_file=".env" - read vars from file (route determines from the program starting point)
+# - env_file_encoding="utf-8" - files' encoding
+# - env_nested_delimiter="__" - how to split nesting levels
+# - extra="ignore" - unrelated variables in .env are ignored.
+#     APP__TITLE is mapped to app.title.
 
 
 class AppSettings(BaseModel):
@@ -30,12 +28,10 @@ class AppSettings(BaseModel):
     summary: str = "Course service summary"
     version: str = "1.0.0"
     contact: dict[str, str] = Field(
-        default_factory=lambda: {
-            "name": "Тех. поддержка", "email": "support@yandex.ru"}
+        default_factory=lambda: {"name": "Тех. поддержка", "email": "support@yandex.ru"}
     )
     servers: list[dict[str, str]] = Field(
-        default_factory=lambda: [
-            {"url": "http://127.0.0.1:8000", "description": "Development"}]
+        default_factory=lambda: [{"url": "http://127.0.0.1:8000", "description": "Development"}]
     )
     debug: bool = False
     docs_url: str | None = "/docs"
@@ -45,8 +41,7 @@ class AppSettings(BaseModel):
 
 
 class AuthSettings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_prefix="AUTH_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="AUTH_", env_file=".env", extra="ignore")
 
     provider: Literal["mock", "keycloak"] = "keycloak"
     mock_user_id: UUID = UUID("22222222-2222-2222-2222-222222222222")
@@ -59,12 +54,10 @@ class AuthSettings(BaseSettings):
     @model_validator(mode="after")
     def check_provider(self):
         if self.provider == "keycloak" and not (self.keycloak_issuer and self.keycloak_audience):
-            raise ValueError(
-                "Keycloak requires AUTH_KEYCLOAK_ISSUER and AUTH_KEYCLOAK_AUDIENCE")
+            raise ValueError("Keycloak requires AUTH_KEYCLOAK_ISSUER and AUTH_KEYCLOAK_AUDIENCE")
         roles = {value.strip() for value in self.mock_roles.split(",")}
         if not roles or not roles <= {"admin", "professor", "student"}:
-            raise ValueError(
-                "AUTH_MOCK_ROLES must contain admin, professor or student")
+            raise ValueError("AUTH_MOCK_ROLES must contain admin, professor or student")
         return self
 
 
@@ -73,8 +66,7 @@ class Settings(BaseSettings):
     database_url: SecretStr = SecretStr(
         "postgresql+asyncpg://course_service:course_service@localhost:5432/course_service"
     )
-    database_schema: str = Field(
-        default="public", pattern=r"^[a-z_][a-z0-9_]*$")
+    database_schema: str = Field(default="public", pattern=r"^[a-z_][a-z0-9_]*$")
     database_pool_size: int = Field(default=5, ge=1)
     database_max_overflow: int = Field(default=5, ge=0)
     app: AppSettings = Field(default_factory=AppSettings)
@@ -85,27 +77,19 @@ class Settings(BaseSettings):
     checks_concurrency: int = Field(default=10, ge=1)
     similarity_base_url: HttpUrl | None = None
     outbox_enabled: bool = False
-    outbox_poll_interval_seconds: float = Field(
-        default=1, gt=0, allow_inf_nan=False)
+    outbox_poll_interval_seconds: float = Field(default=1, gt=0, allow_inf_nan=False)
     outbox_lease_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
-    outbox_send_timeout_seconds: float = Field(
-        default=5, gt=0, allow_inf_nan=False)
-    outbox_shutdown_timeout_seconds: float = Field(
-        default=5, gt=0, allow_inf_nan=False)
-    outbox_retry_base_seconds: float = Field(
-        default=2, gt=0, allow_inf_nan=False)
-    outbox_retry_max_seconds: float = Field(
-        default=60, gt=0, allow_inf_nan=False)
+    outbox_send_timeout_seconds: float = Field(default=5, gt=0, allow_inf_nan=False)
+    outbox_shutdown_timeout_seconds: float = Field(default=5, gt=0, allow_inf_nan=False)
+    outbox_retry_base_seconds: float = Field(default=2, gt=0, allow_inf_nan=False)
+    outbox_retry_max_seconds: float = Field(default=60, gt=0, allow_inf_nan=False)
 
     similarity_concurrency: int = Field(default=10, ge=1)
     http_failure_threshold: int = Field(default=5, ge=1)
     http_recovery_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
-    http_connect_timeout_seconds: float = Field(
-        default=2, gt=0, allow_inf_nan=False)
-    http_pool_timeout_seconds: float = Field(
-        default=1, gt=0, allow_inf_nan=False)
-    http_retry_after_max_seconds: float = Field(
-        default=3600, gt=0, allow_inf_nan=False)
+    http_connect_timeout_seconds: float = Field(default=2, gt=0, allow_inf_nan=False)
+    http_pool_timeout_seconds: float = Field(default=1, gt=0, allow_inf_nan=False)
+    http_retry_after_max_seconds: float = Field(default=3600, gt=0, allow_inf_nan=False)
 
     webhook_check_secret: SecretStr | None = None
     webhook_similarity_secret: SecretStr | None = None
@@ -114,12 +98,9 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def check_outbox(self):
-        from sqlalchemy.engine import make_url
-
         for secret in (self.webhook_check_secret, self.webhook_similarity_secret):
             if secret is not None and len(secret.get_secret_value().encode()) < 32:
-                raise ValueError(
-                    "Webhook secrets must contain at least 32 bytes")
+                raise ValueError("Webhook secrets must contain at least 32 bytes")
         if (
             self.webhook_check_secret is not None
             and self.webhook_check_secret == self.webhook_similarity_secret
@@ -128,8 +109,7 @@ class Settings(BaseSettings):
         if make_url(self.database_url.get_secret_value()).drivername != "postgresql+asyncpg":
             raise ValueError("DATABASE_URL must use postgresql+asyncpg")
         if self.outbox_retry_max_seconds < self.outbox_retry_base_seconds:
-            raise ValueError(
-                "OUTBOX_RETRY_MAX_SECONDS must be at least OUTBOX_RETRY_BASE_SECONDS")
+            raise ValueError("OUTBOX_RETRY_MAX_SECONDS must be at least OUTBOX_RETRY_BASE_SECONDS")
         if (
             self.outbox_lease_seconds
             <= self.outbox_send_timeout_seconds + self.transaction_timeout_seconds
@@ -138,8 +118,7 @@ class Settings(BaseSettings):
                 "OUTBOX_LEASE_SECONDS must exceed send and transaction timeouts combined"
             )
         if self.outbox_enabled and not (self.checks_base_url and self.similarity_base_url):
-            raise ValueError(
-                "Outbox requires CHECKS_BASE_URL and SIMILARITY_BASE_URL")
+            raise ValueError("Outbox requires CHECKS_BASE_URL and SIMILARITY_BASE_URL")
         return self
 
     model_config = SettingsConfigDict(

@@ -17,8 +17,7 @@ from tests.conftest import migration_config
 
 async def test_commit_rollback_detachment_and_restart(database, pg_config):
     row = e.Course(teacher_id=uuid4(), title="Python backend course")
-    message = e.OutboxMessage(
-        aggregate_id=row.id, event_type="Created", payload={})
+    message = e.OutboxMessage(aggregate_id=row.id, event_type="Created", payload={})
     async with database() as uow:
         await uow.courses.add(row)
         await uow.outbox.add(message)
@@ -152,8 +151,7 @@ def test_migration_upgrade_downgrade_and_model_parity(pg_config):
 async def test_n_plus_one_detection_and_selectinload(database):
     async with database() as uow:
         for _ in range(4):
-            course = e.Course(teacher_id=uuid4(),
-                              title="Python backend course")
+            course = e.Course(teacher_id=uuid4(), title="Python backend course")
             await uow.courses.add(course)
             await uow.assignments.add(
                 e.Assignment(
@@ -205,13 +203,11 @@ async def test_n_plus_one_detection_and_selectinload(database):
         # Includes transaction-local lock_timeout configuration.
         assert len(queries) == 3
     finally:
-        event.remove(database.engine.sync_engine,
-                     "before_cursor_execute", capture)
+        event.remove(database.engine.sync_engine, "before_cursor_execute", capture)
 
 
 async def test_attempt_active_run_snapshot_and_idempotency_uniques(database):
-    course = e.Course(teacher_id=uuid4(),
-                      title="Python backend course", status="ACTIVE")
+    course = e.Course(teacher_id=uuid4(), title="Python backend course", status="ACTIVE")
     assignment = e.Assignment(
         course_id=course.id,
         title="Lab",
@@ -281,8 +277,7 @@ async def test_submission_rechecks_dates_after_waiting_on_course_lock(database):
     from src.core.errors import DomainError
     from src.core.services.submissions import SubmissionsService
 
-    course = e.Course(teacher_id=uuid4(),
-                      title="Python backend course", status="ACTIVE")
+    course = e.Course(teacher_id=uuid4(), title="Python backend course", status="ACTIVE")
     assignment = e.Assignment(
         course_id=course.id,
         title="Lab",
@@ -302,8 +297,7 @@ async def test_submission_rechecks_dates_after_waiting_on_course_lock(database):
         await holding.assignments.save(assignment)
         task = asyncio.create_task(
             SubmissionsService(database, student).create(
-                {"assignment_id": assignment.id,
-                    "repository_url": "https://repo.test/source"},
+                {"assignment_id": assignment.id, "repository_url": "https://repo.test/source"},
                 uuid4(),
             )
         )
@@ -324,8 +318,7 @@ def test_database_configuration_and_secret_redaction(monkeypatch):
 
     auth = AuthSettings(provider="mock", _env_file=None)
     with pytest.raises(ValidationError):
-        Settings(auth=auth, database_url="sqlite+aiosqlite:///test.db",
-                 _env_file=None)
+        Settings(auth=auth, database_url="sqlite+aiosqlite:///test.db", _env_file=None)
     monkeypatch.setenv("POSTGRES_PASSWORD", "unused_secret")
     config = Settings(
         auth=auth,

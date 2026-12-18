@@ -16,4 +16,4 @@ if __name__ == "src.main":
     logging.config.dictConfig(log_config)
     settings = get_settings()
     app = create_app(settings, ROUTERS, lifespan=lifespan_app)
-    logger.debug(f"Created app={app} with settings={settings}")
+    logger.debug("Created app=%s with settings=%s", app, settings)

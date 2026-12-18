@@ -15,8 +15,7 @@ class Assignment(BaseSchemaModel):
     title: AssignmentTitle
     description: str | None = None
     course_id: UUID
-    submit_limit: SubmitLimit = Field(...,
-                                      description="Максимальное количество отправок решения")
+    submit_limit: SubmitLimit = Field(..., description="Максимальное количество отправок решения")
     date_start: date = Field(..., description="Дата начала приёма решений")
     date_end: date = Field(
         ..., description="Дата окончания приёма решений (не раньше `date_start`)"

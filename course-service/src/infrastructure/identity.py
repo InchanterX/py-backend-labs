@@ -17,6 +17,8 @@ class MockIdentityProvider:
         self.user = user
 
     async def authenticate(self, token: str | None) -> CurrentUser:
+        # Mock adapter intentionally ignores credentials.
+        del token
         return self.user
 
 
@@ -50,8 +52,7 @@ class KeycloakIdentityProvider:
                     and item.get("use", "sig") == "sig"
                     and item.get("alg", "RS256") == "RS256"
                 ):
-                    keys[item["kid"]] = jwt.PyJWK.from_dict(
-                        item, algorithm="RS256").key
+                    keys[item["kid"]] = jwt.PyJWK.from_dict(item, algorithm="RS256").key
             if not keys:
                 raise ValueError("No signing keys")
         except (

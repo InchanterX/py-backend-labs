@@ -14,8 +14,7 @@ from src.web.routers.common import (
     error_responses,
 )
 
-UseCases = Annotated[ReviewsService, Depends(
-    service_dependency(ReviewsService))]
+UseCases = Annotated[ReviewsService, Depends(service_dependency(ReviewsService))]
 reviews_router = APIRouter(prefix=API_PREFIX, tags=["Reviews"])
 
 

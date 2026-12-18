@@ -1,4 +1,3 @@
-import asyncio
 from uuid import UUID
 
 import httpx
@@ -30,8 +29,7 @@ class HttpEventSender:
             "SimilarityCheckRequested": similarity_url.rstrip("/") + "/similarity-runs",
         }
         self.timeout_seconds = timeout_seconds
-        self.timeout = httpx.Timeout(
-            timeout_seconds, connect=connect_timeout, pool=pool_timeout)
+        self.timeout = httpx.Timeout(timeout_seconds, connect=connect_timeout, pool=pool_timeout)
         self.retry_after_max_seconds = retry_after_max_seconds
         self.policies = {
             name: HttpPolicy(limit, failure_threshold, recovery_seconds)
@@ -44,8 +42,7 @@ class HttpEventSender:
     async def send(self, message: OutboxMessage) -> None:
         url = self.routes.get(message.event_type)
         if url is None:
-            raise DeliveryError(
-                DeliveryFailure.UNSUPPORTED_EVENT, retryable=False)
+            raise DeliveryError(DeliveryFailure.UNSUPPORTED_EVENT, retryable=False)
         headers = {"Idempotency-Key": str(message.id)}
         identifier = message.payload.get("request_id")
         if identifier is not None:
@@ -68,8 +65,7 @@ class HttpEventSender:
                 transient = response.status_code in TRANSIENT_STATUSES
                 delay = (
                     retry_after_seconds(
-                        response.headers.get(
-                            "Retry-After"), self.retry_after_max_seconds
+                        response.headers.get("Retry-After"), self.retry_after_max_seconds
                     )
                     if transient
                     else None
@@ -82,7 +78,6 @@ class HttpEventSender:
                 )
 
         try:
-            async with asyncio.timeout(self.timeout_seconds):
-                await self.policies[message.event_type].execute(post)
+            await self.policies[message.event_type].execute(post, timeout=self.timeout_seconds)
         except TimeoutError as exc:
             raise DeliveryError(DeliveryFailure.TIMEOUT) from exc

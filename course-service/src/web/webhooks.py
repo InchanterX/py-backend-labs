@@ -60,8 +60,7 @@ async def receive_event(request: Request, kind: str):
             event.model_dump(mode="json"), sort_keys=True, separators=(",", ":"), allow_nan=False
         )
     except (ValidationError, ValueError) as exc:
-        raise DomainError(422, "VALIDATION_ERROR",
-                          "Invalid event payload") from exc
+        raise DomainError(422, "VALIDATION_ERROR", "Invalid event payload") from exc
     digest = hashlib.sha256((kind + "\0" + canonical).encode()).hexdigest()
     data = event.model_dump(exclude={"event_id", "run_id", "occurred_at"})
     if data.get("artifacts_url") is not None:

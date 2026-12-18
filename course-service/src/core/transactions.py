@@ -11,7 +11,7 @@ async def transaction(factory: UnitOfWorkFactory, timeout: float = 5) -> AsyncIt
     uow = factory()
     try:
         async with asyncio.timeout(timeout):
-            await uow.__aenter__()
+            await uow.__aenter__()  # pylint: disable=unnecessary-dunder-call
     except TimeoutError as exc:
         raise DomainError(
             409, "IDEMPOTENCY_IN_PROGRESS", "Transaction is busy; retry later"
@@ -22,5 +22,4 @@ async def transaction(factory: UnitOfWorkFactory, timeout: float = 5) -> AsyncIt
     except BaseException as exc:
         await uow.__aexit__(type(exc), exc, exc.__traceback__)
         raise
-    else:
-        await uow.__aexit__(None, None, None)
+    await uow.__aexit__(None, None, None)
