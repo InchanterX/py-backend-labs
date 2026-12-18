@@ -72,6 +72,86 @@ Black и isort, стиль — Ruff, типы — mypy. Исключения д�
 Его зависимости требуют `isort < 9`, поэтому эта группа несовместима с `lint`/`dev`
 и не устанавливается при обычной подготовке среды разработки.
 
+## Kubernetes и Argo CD
+
+Образ: `registry.faberge-eggs.ru/backend-labs/course-service`.
+Проект `backend-labs` в Harbor публичный: для скачивания образа Secret не нужен. Workflow
+[`.github/workflows/cicd.yml`](../.github/workflows/cicd.yml) использует GitHub Secrets
+`HARBOR_USERNAME` и `HARBOR_PASSWORD` для публикации. Учётной записи нужны права
+push в этот проект. GitHub Actions также нужны права записи в репозиторий
+для автоматического обновления dev-тега; правила защиты `main` должны допускать
+этот коммит от workflow.
+
+На pull request выполняются проверки, тесты с PostgreSQL и сборка Linux/amd64
+образа без публикации. После изменения `course-service` в `main` (или ручного
+запуска workflow из `main`) образ получает теги `sha-<полный commit SHA>` и `latest`.
+После проверки запуска образ публикуется, а workflow записывает SHA-тег в
+`kustomization/course-service/overlays/dev/kustomization.yaml` отдельным коммитом.
+Argo CD использует этот тег. Изменение только dev-тега не запускает сборку повторно.
+
+Перед первым развёртыванием:
+
+1. Настройте GitHub Secrets, запустите workflow и дождитесь публикации образа
+   и замены `newTag: bootstrap` на `sha-...` в dev-overlay.
+2. Подготовьте PostgreSQL: базу `course_service` и пользователя с правом
+   создавать/изменять таблицы. База должна быть доступна из namespace
+   `course-service`. PostgreSQL этими манифестами не разворачивается.
+3. Создайте namespace и Secret с настройками приложения. Команды ниже выполняются из корня репозитория.
+   Файл `/secure/course-service.env` хранится вне Git и должен содержать как минимум
+   `DATABASE_URL=postgresql+asyncpg://USER:PASSWORD@DB_HOST:5432/course_service`.
+   При необходимости добавьте туда HMAC-секреты и настройки Keycloak.
+
+```bash
+kubectl create namespace course-service --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n course-service create secret generic course-service-env \
+  --from-env-file=/secure/course-service.env --dry-run=client -o yaml | kubectl apply -f -
+kubectl kustomize kustomization/course-service/overlays/dev
+kubectl apply -f argocd/course-service.yaml
+```
+
+Argo CD Application находится в namespace `argocd`, использует проект `default`,
+ветку `main` и текущий кластер. Для приватного репозитория настройте доступ Argo CD
+к GitHub отдельно. Автоматическая синхронизация, self-heal и prune включены.
+Порядок полной синхронизации: ConfigMap → migration Job → Deployment и Service.
+Миграции используют тот же SHA-образ и Secret; при ошибке миграции новый Deployment
+не применяется. Используйте полную синхронизацию приложения: selective sync
+отдельного Deployment не выполняет hooks. Миграции должны сохранять совместимость
+с работающей предыдущей версией приложения при rolling update.
+
+Настройки демонстрационного запуска находятся в
+`kustomization/course-service/base/config.env`: mock-студент, Outbox выключен.
+Значения Secret имеют приоритет над ConfigMap. Для Keycloak или внешних исполнителей
+измените настройки и задайте адреса сервисов. HMAC-endpoint без секрета возвращает 503.
+Изменение ConfigMap автоматически меняет шаблон Pod; после изменения внешнего Secret
+нужна повторная полная синхронизация с выполнением миграций и перезапуск Pod.
+
+```bash
+kubectl -n course-service rollout restart deployment/course-service
+kubectl -n course-service rollout status deployment/course-service
+kubectl -n course-service port-forward svc/course-service 8000:80
+# http://127.0.0.1:8000/docs
+```
+
+В dev-overlay HTTPRoute направляет запросы для `courses.faberge-eggs.ru`
+с префиксом `/` в `course-service:80`. В
+`kustomization/course-service/overlays/dev/httproute.yaml` маршрут привязан
+к Cilium Gateway `home-gateway` в namespace `default`.
+Gateway должен разрешать маршруты из namespace `course-service` через
+`listeners[].allowedRoutes`; при необходимости добавьте `sectionName` выбранного
+listener в `parentRefs`. DNS, TLS-сертификат и listeners на Gateway настраиваются
+со стороны кластера. Gateway и Ingress этим приложением не создаются.
+Проверка привязки маршрута:
+
+```bash
+kubectl -n course-service get httproute course-service -o yaml
+# В status.parents.conditions ожидаются Accepted=True и ResolvedRefs=True.
+```
+
+Service имеет тип ClusterIP. Контейнер работает
+от UID 10001, с read-only root filesystem и ограничениями ресурсов. `/api/v1/health`
+используется для probes; это проверка процесса, она не проверяет доступность БД
+или внешних исполнителей.
+
 ## ADR: архитектура и паттерны
 
 Выбрана слоистая архитектура с портами и адаптерами:
