@@ -6,4 +6,4 @@ resources:
   - httproute.yaml
 images:
   - name: registry.faberge-eggs.ru/backend-labs/course-service
-    newTag: bootstrap
+    newTag: sha-cd21caf4d738a3f5c3346f31ea8e82299687224c
