@@ -7,6 +7,7 @@ on:
       - course-service/**
       - kustomization/**
       - argocd/**
+      - scripts/seal-course-secrets.py
       - docker-compose.yml
       - .github/workflows/cicd.yml
   push:
@@ -72,6 +73,9 @@ jobs:
           for path in argocd/apps kustomization/postgres kustomization/redis kustomization/course-service/overlays/dev; do
             kubectl kustomize "$path" > /dev/null
           done
+          if [ -f argocd/secrets/course-stack.sealed.yaml ]; then
+            kubectl kustomize argocd/secrets > /dev/null
+          fi
 
   integration:
     name: Integration tests

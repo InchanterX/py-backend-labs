@@ -153,8 +153,10 @@ push в этот проект. GitHub Actions также нужны права �
 `kustomization/course-service/overlays/dev/kustomization.yaml` отдельным коммитом.
 Argo CD использует этот тег. Изменение только dev-тега не запускает сборку повторно.
 
-Родительское приложение `course-stack` управляет тремя дочерними приложениями.
-PostgreSQL и Redis синхронизируются параллельно в wave `-2`. После их перехода
+Родительское приложение `course-stack` управляет четырьмя дочерними приложениями.
+В wave `-3` контроллер Sealed Secrets создаёт Secret из двух запечатанных манифестов
+в приложении `course-stack-secrets`. PostgreSQL и Redis синхронизируются
+параллельно в wave `-2`. После их перехода
 в `Synced` и `Healthy` Argo CD создаёт приложение сервиса в wave `0`.
 В приложении сервиса ConfigMap применяется в wave `-2`, Alembic Job в `-1`,
 API, Celery worker, Beat, Service и HTTPRoute в `0`. Job также проверяет доступность
@@ -162,26 +164,28 @@ API, Celery worker, Beat, Service и HTTPRoute в `0`. Job также прове
 
 Перед первым развёртыванием настройте Harbor и дождитесь актуального SHA в
 dev overlay. В кластере нужны установленный Argo CD, готовый Gateway и StorageClass
-по умолчанию для PVC PostgreSQL на 5 GiB. Проверьте, что при использовании внешнего
+по умолчанию для PVC PostgreSQL на 5 GiB. Установите [контроллер Sealed Secrets](https://github.com/bitnami/sealed-secrets/releases)
+в целевой кластер, если его там ещё нет. На машине, где будете запечатывать секреты,
+нужны `python3`, `kubectl` с kubeconfig целевого кластера и `kubeseal`.
+Проверьте, что при использовании внешнего
 инсталлятора Argo CD настройка health check дочерних Application попадает в его
 исходный `argocd-cm`.
 
-Создайте два env-файла вне Git. В `/secure/course-postgres.env` укажите
-`POSTGRES_PASSWORD` для администратора и `POSTGRES_APP_PASSWORD` для роли приложения.
-В `/secure/course-service.env` укажите
-`DATABASE_URL=postgresql+asyncpg://course_service:URL_ENCODED_PASSWORD@course-service-postgres:5432/course_service`.
-Пароль в URL должен совпадать с `POSTGRES_APP_PASSWORD` после URL-декодирования.
-PostgreSQL при первом запуске на пустом PVC создаёт базу `course_service`
-и отдельную роль-владельца без прав суперпользователя. Данные остаются на PVC
-при перезапуске Pod. При ротации пароля
-на существующем PVC обновите роль в PostgreSQL и соответствующие поля Secret.
+Из корня репозитория запустите `python3 scripts/seal-course-secrets.py`. Скрипт
+получит сертификат контроллера из текущего контекста kubeconfig, запросит оба
+пароля PostgreSQL, адреса исполнителей и, по желанию, секреты webhook.
+`DATABASE_URL` формируется из пароля роли приложения с URL-кодированием.
+Если контроллер установлен с другим именем или namespace, передайте
+`--controller-name` и `--controller-namespace`. Контекст можно явно задать
+через `--context`.
+
+Добавьте в коммит `argocd/secrets/course-stack.sealed.yaml` и опубликуйте его
+в `main` до первого запуска. Этот файл создаётся только скриптом, в нём два
+`SealedSecret` для namespace `course-service`. Пароли и исходные Secret остаются
+в памяти во время выполнения. Дочернее приложение секретов ждёт файл в Git
+и успешное распечатывание перед синхронизацией баз. Затем выполните:
 
 ```bash
-kubectl create namespace course-service --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n course-service create secret generic course-postgres-env \
-  --from-env-file=/secure/course-postgres.env --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n course-service create secret generic course-service-env \
-  --from-env-file=/secure/course-service.env --dry-run=client -o yaml | kubectl apply -f -
 kubectl -n argocd patch configmap argocd-cm --type merge --patch-file argocd/application-health.patch.yaml
 kubectl apply -f argocd/course-service.yaml
 ```
@@ -191,6 +195,12 @@ Argo CD Application находится в namespace `argocd`, используе
 к GitHub отдельно. Автоматическая синхронизация, self-heal и prune включены.
 Патч `argocd-cm` добавляет проверку готовности дочерних Application, чтобы родитель
 дожидался завершения их синхронизации перед следующей волной.
+Если одноимённые Secret уже созданы вручную, перед первой синхронизацией
+разрешите контроллеру принять их под управление аннотацией
+`sealedsecrets.bitnami.com/managed=true` на каждом существующем Secret.
+Новый запечатанный манифест заменит их содержимое. PostgreSQL создаёт базу
+и роль-владельца на пустом PVC. Для ротации паролей на существующем PVC
+согласуйте смену паролей ролей в PostgreSQL с обновлением SealedSecret.
 Миграции используют тот же SHA-образ и Secret; при ошибке миграции новый Deployment
 не применяется. Используйте полную синхронизацию приложения: selective sync
 отдельного Deployment не выполняет hooks. Миграции должны сохранять совместимость
@@ -203,7 +213,8 @@ webhook. Значения Secret имеют приоритет над ConfigMap.
 возвращает 503.
 Если HTTP-исполнители ещё не готовы, для первого запуска API задайте
 `OUTBOX_ENABLED=false` и установите ноль реплик worker и Beat в dev overlay.
-Кэш и rate limiting в этом режиме продолжают использовать Redis.
+При запечатывании используйте `--without-outbox`. Кэш и rate limiting
+в этом режиме продолжают использовать Redis.
 Изменение ConfigMap автоматически меняет шаблон Pod; после изменения внешнего Secret
 нужна повторная полная синхронизация с выполнением миграций и перезапуск Pod.
 
