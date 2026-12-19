@@ -22,4 +22,4 @@ replicas:
     count: 1
 images:
   - name: registry.faberge-eggs.ru/backend-labs/course-service
-    newTag: sha-2ae9c743140955f5105a0951ea00651f29290572
+    newTag: sha-bbbee98b0a3dc9539c4a8e2f64b1d43bff1ea50f
