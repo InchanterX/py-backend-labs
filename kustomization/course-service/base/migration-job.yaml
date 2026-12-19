@@ -12,6 +12,8 @@ spec:
   template:
     spec:
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: course-registry-auth
       restartPolicy: Never
       securityContext:
         runAsNonRoot: true

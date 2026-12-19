@@ -14,6 +14,8 @@ spec:
         app.kubernetes.io/name: course-service-worker
     spec:
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: course-registry-auth
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -68,6 +70,8 @@ spec:
         app.kubernetes.io/name: course-service-beat
     spec:
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: course-registry-auth
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
