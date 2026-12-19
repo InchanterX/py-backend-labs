@@ -28,13 +28,10 @@ class AppSettings(BaseModel):
     summary: str = "Course service summary"
     version: str = "1.0.0"
     contact: dict[str, str] = Field(
-        default_factory=lambda: {
-            "name": "Тех. поддержка", "email": "support@yandex.ru"}
+        default_factory=lambda: {"name": "Тех. поддержка", "email": "support@yandex.ru"}
     )
     servers: list[dict[str, str]] = Field(
-        default_factory=lambda: [
-            {"url": "/", "description": "Current server"}
-        ]
+        default_factory=lambda: [{"url": "/", "description": "Current server"}]
     )
     debug: bool = False
     docs_url: str | None = "/docs"
@@ -44,8 +41,7 @@ class AppSettings(BaseModel):
 
 
 class AuthSettings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_prefix="AUTH_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="AUTH_", env_file=".env", extra="ignore")
 
     provider: Literal["mock", "keycloak"] = "keycloak"
     mock_user_id: UUID = UUID("22222222-2222-2222-2222-222222222222")
@@ -58,12 +54,10 @@ class AuthSettings(BaseSettings):
     @model_validator(mode="after")
     def check_provider(self):
         if self.provider == "keycloak" and not (self.keycloak_issuer and self.keycloak_audience):
-            raise ValueError(
-                "Keycloak requires AUTH_KEYCLOAK_ISSUER and AUTH_KEYCLOAK_AUDIENCE")
+            raise ValueError("Keycloak requires AUTH_KEYCLOAK_ISSUER and AUTH_KEYCLOAK_AUDIENCE")
         roles = {value.strip() for value in self.mock_roles.split(",")}
         if not roles or not roles <= {"admin", "professor", "student"}:
-            raise ValueError(
-                "AUTH_MOCK_ROLES must contain admin, professor or student")
+            raise ValueError("AUTH_MOCK_ROLES must contain admin, professor or student")
         return self
 
 
@@ -72,8 +66,7 @@ class Settings(BaseSettings):
     database_url: SecretStr = SecretStr(
         "postgresql+asyncpg://course_service:course_service@localhost:5432/course_service"
     )
-    database_schema: str = Field(
-        default="public", pattern=r"^[a-z_][a-z0-9_]*$")
+    database_schema: str = Field(default="public", pattern=r"^[a-z_][a-z0-9_]*$")
     database_pool_size: int = Field(default=5, ge=1)
     database_max_overflow: int = Field(default=5, ge=0)
     app: AppSettings = Field(default_factory=AppSettings)
@@ -86,25 +79,18 @@ class Settings(BaseSettings):
     outbox_enabled: bool = False
     outbox_mode: Literal["local", "celery"] = "local"
     outbox_max_attempts: int = Field(default=5, ge=1)
-    outbox_poll_interval_seconds: float = Field(
-        default=1, gt=0, allow_inf_nan=False)
+    outbox_poll_interval_seconds: float = Field(default=1, gt=0, allow_inf_nan=False)
     outbox_lease_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
-    outbox_send_timeout_seconds: float = Field(
-        default=5, gt=0, allow_inf_nan=False)
-    outbox_shutdown_timeout_seconds: float = Field(
-        default=5, gt=0, allow_inf_nan=False)
-    outbox_retry_base_seconds: float = Field(
-        default=2, gt=0, allow_inf_nan=False)
-    outbox_retry_max_seconds: float = Field(
-        default=60, gt=0, allow_inf_nan=False)
+    outbox_send_timeout_seconds: float = Field(default=5, gt=0, allow_inf_nan=False)
+    outbox_shutdown_timeout_seconds: float = Field(default=5, gt=0, allow_inf_nan=False)
+    outbox_retry_base_seconds: float = Field(default=2, gt=0, allow_inf_nan=False)
+    outbox_retry_max_seconds: float = Field(default=60, gt=0, allow_inf_nan=False)
 
     celery_broker_url: SecretStr | None = None
     celery_worker_concurrency: int = Field(default=2, ge=1)
     redis_url: SecretStr | None = None
-    redis_key_prefix: str = Field(
-        default="course-service", pattern=r"^[a-zA-Z0-9:_-]+$")
-    redis_timeout_seconds: float = Field(
-        default=0.1, gt=0, allow_inf_nan=False)
+    redis_key_prefix: str = Field(default="course-service", pattern=r"^[a-zA-Z0-9:_-]+$")
+    redis_timeout_seconds: float = Field(default=0.1, gt=0, allow_inf_nan=False)
     cache_enabled: bool = False
     cache_ttl_seconds: int = Field(default=60, ge=1)
     rate_limit_enabled: bool = False
@@ -114,12 +100,9 @@ class Settings(BaseSettings):
     similarity_concurrency: int = Field(default=10, ge=1)
     http_failure_threshold: int = Field(default=5, ge=1)
     http_recovery_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
-    http_connect_timeout_seconds: float = Field(
-        default=2, gt=0, allow_inf_nan=False)
-    http_pool_timeout_seconds: float = Field(
-        default=1, gt=0, allow_inf_nan=False)
-    http_retry_after_max_seconds: float = Field(
-        default=3600, gt=0, allow_inf_nan=False)
+    http_connect_timeout_seconds: float = Field(default=2, gt=0, allow_inf_nan=False)
+    http_pool_timeout_seconds: float = Field(default=1, gt=0, allow_inf_nan=False)
+    http_retry_after_max_seconds: float = Field(default=3600, gt=0, allow_inf_nan=False)
 
     webhook_check_secret: SecretStr | None = None
     webhook_similarity_secret: SecretStr | None = None
@@ -130,8 +113,7 @@ class Settings(BaseSettings):
     def check_outbox(self):
         for secret in (self.webhook_check_secret, self.webhook_similarity_secret):
             if secret is not None and len(secret.get_secret_value().encode()) < 32:
-                raise ValueError(
-                    "Webhook secrets must contain at least 32 bytes")
+                raise ValueError("Webhook secrets must contain at least 32 bytes")
         if (
             self.webhook_check_secret is not None
             and self.webhook_check_secret == self.webhook_similarity_secret
@@ -140,8 +122,7 @@ class Settings(BaseSettings):
         if make_url(self.database_url.get_secret_value()).drivername != "postgresql+asyncpg":
             raise ValueError("DATABASE_URL must use postgresql+asyncpg")
         if self.outbox_retry_max_seconds < self.outbox_retry_base_seconds:
-            raise ValueError(
-                "OUTBOX_RETRY_MAX_SECONDS must be at least OUTBOX_RETRY_BASE_SECONDS")
+            raise ValueError("OUTBOX_RETRY_MAX_SECONDS must be at least OUTBOX_RETRY_BASE_SECONDS")
         if (
             self.outbox_lease_seconds
             <= self.outbox_send_timeout_seconds + self.transaction_timeout_seconds
@@ -150,8 +131,7 @@ class Settings(BaseSettings):
                 "OUTBOX_LEASE_SECONDS must exceed send and transaction timeouts combined"
             )
         if self.outbox_enabled and not (self.checks_base_url and self.similarity_base_url):
-            raise ValueError(
-                "Outbox requires CHECKS_BASE_URL and SIMILARITY_BASE_URL")
+            raise ValueError("Outbox requires CHECKS_BASE_URL and SIMILARITY_BASE_URL")
         if self.outbox_enabled and self.outbox_mode == "celery" and not self.celery_broker_url:
             raise ValueError("Celery Outbox requires CELERY_BROKER_URL")
         if (self.cache_enabled or self.rate_limit_enabled) and not self.redis_url:
