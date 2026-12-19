@@ -1,0 +1,184 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1656" height="1002" viewBox="0 0 1656 1002" role="img" aria-labelledby="title desc">
+  <title id="title">Карта HTTP API</title>
+  <desc id="desc">course-service  /  OpenAPI 3.1  /  базовый путь /api/v1</desc>
+  <defs>
+    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M 10 0 H 0 V 10" fill="none" stroke="#282828" stroke-width="1" />
+    </pattern>
+    <pattern id="grid-major" width="50" height="50" patternUnits="userSpaceOnUse">
+      <rect width="50" height="50" fill="url(#grid)" />
+      <path d="M 50 0 H 0 V 50" fill="none" stroke="#3a3a3a" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1656" height="1002" fill="#101010" />
+  <rect x="0" y="0" width="1656" height="1002" fill="url(#grid-major)" />
+  <text font-size="36" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="52" y="63" fill="#f0f0f0">Карта HTTP API</text>
+  <text font-size="17" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="54" y="97" fill="#bdbdbd">course-service  /  OpenAPI 3.1  /  базовый путь /api/v1</text>
+  <rect x="52" y="119" width="1552" height="61" fill="#222222" stroke="#646464" />
+  <text font-size="18" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="68" y="152" fill="#f5f5f5">Аутентификация и доступ</text>
+  <text font-size="16" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="352" y="151" fill="#bdbdbd">Bearer / mock  ·  видимость по роли и связи с курсом  ·  Idempotency-Key для POST ресурсов</text>
+  <rect x="52" y="203" width="504" height="37" fill="#292929" stroke="none" />
+  <text font-size="18" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="66" y="227" fill="#f5f5f5">Курсы и задания</text>
+  <rect x="52" y="253" width="504" height="211" fill="#171717" stroke="#888888" />
+  <rect x="53" y="254" width="502" height="43" fill="#292929" stroke="none" />
+  <text font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="67" y="283" fill="#f5f5f5">Курсы</text>
+  <rect x="66" y="305" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="318" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="318" fill="#f0f0f0">/courses</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="318" fill="#bdbdbd">200</text>
+  <rect x="66" y="328" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="341" fill="#e4e4e4">POST</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="341" fill="#f0f0f0">/courses</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="341" fill="#bdbdbd">201</text>
+  <rect x="66" y="351" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="364" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="364" fill="#f0f0f0">/courses/{id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="364" fill="#bdbdbd">200</text>
+  <rect x="66" y="374" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="387" fill="#e4e4e4">PATCH</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="387" fill="#f0f0f0">/courses/{id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="387" fill="#bdbdbd">200</text>
+  <rect x="66" y="397" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="410" fill="#d3d3d3">DELETE</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="410" fill="#f0f0f0">/courses/{id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="410" fill="#bdbdbd">204</text>
+  <text font-size="14" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="67" y="448" fill="#bdbdbd">Список: status, offset, limit, sort.</text>
+  <rect x="52" y="480" width="504" height="211" fill="#171717" stroke="#888888" />
+  <rect x="53" y="481" width="502" height="43" fill="#292929" stroke="none" />
+  <text font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="67" y="510" fill="#f5f5f5">Участники курса</text>
+  <rect x="66" y="532" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="545" fill="#e4e4e4">POST</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="545" fill="#f0f0f0">/courses/{id}/students</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="545" fill="#bdbdbd">201</text>
+  <rect x="66" y="555" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="568" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="568" fill="#f0f0f0">/courses/{id}/students</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="568" fill="#bdbdbd">200</text>
+  <rect x="66" y="578" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="591" fill="#d3d3d3">DELETE</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="591" fill="#f0f0f0">/courses/{id}/students/{student_id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="591" fill="#bdbdbd">204</text>
+  <text font-size="14" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="67" y="675" fill="#bdbdbd">Видимость по курсу; запись и отчисление.</text>
+  <rect x="52" y="707" width="504" height="211" fill="#171717" stroke="#888888" />
+  <rect x="53" y="708" width="502" height="43" fill="#292929" stroke="none" />
+  <text font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="67" y="737" fill="#f5f5f5">Задания</text>
+  <rect x="66" y="759" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="772" fill="#e4e4e4">POST</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="772" fill="#f0f0f0">/assignments</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="772" fill="#bdbdbd">201</text>
+  <rect x="66" y="782" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="795" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="795" fill="#f0f0f0">/assignments</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="795" fill="#bdbdbd">200</text>
+  <rect x="66" y="805" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="818" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="818" fill="#f0f0f0">/assignments/{id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="818" fill="#bdbdbd">200</text>
+  <rect x="66" y="828" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="841" fill="#e4e4e4">PATCH</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="841" fill="#f0f0f0">/assignments/{id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="841" fill="#bdbdbd">200</text>
+  <rect x="66" y="851" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="100.0" y="864" fill="#d3d3d3">DELETE</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="145" y="864" fill="#f0f0f0">/assignments/{id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="525.5" y="864" fill="#bdbdbd">204</text>
+  <text font-size="14" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="67" y="902" fill="#bdbdbd">Задание входит в курс; список фильтруется по course_id.</text>
+  <rect x="576" y="203" width="504" height="37" fill="#292929" stroke="none" />
+  <text font-size="18" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="590" y="227" fill="#e4e4e4">Сдача и результат</text>
+  <rect x="576" y="253" width="504" height="211" fill="#171717" stroke="#888888" />
+  <rect x="577" y="254" width="502" height="43" fill="#292929" stroke="none" />
+  <text font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="591" y="283" fill="#e4e4e4">Сдачи и артефакты</text>
+  <rect x="590" y="305" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="318" fill="#e4e4e4">POST</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="318" fill="#f0f0f0">/submissions</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="318" fill="#bdbdbd">201</text>
+  <rect x="590" y="328" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="341" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="341" fill="#f0f0f0">/submissions</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="341" fill="#bdbdbd">200</text>
+  <rect x="590" y="351" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="364" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="364" fill="#f0f0f0">/submissions/{id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="364" fill="#bdbdbd">200</text>
+  <rect x="590" y="374" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="387" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="387" fill="#f0f0f0">/submissions/{id}/artifacts</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="387" fill="#bdbdbd">200</text>
+  <rect x="590" y="397" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="410" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="410" fill="#f0f0f0">/submissions/{id}/snapshot</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="410" fill="#bdbdbd">200</text>
+  <text font-size="14" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="591" y="448" fill="#bdbdbd">Попытка принадлежит студенту и заданию.</text>
+  <rect x="576" y="480" width="504" height="211" fill="#171717" stroke="#888888" />
+  <rect x="577" y="481" width="502" height="43" fill="#292929" stroke="none" />
+  <text font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="591" y="510" fill="#e4e4e4">Автоматические проверки</text>
+  <rect x="590" y="532" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="545" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="545" fill="#f0f0f0">/submissions/{id}/checks</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="545" fill="#bdbdbd">200</text>
+  <rect x="590" y="555" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="568" fill="#e4e4e4">POST</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="568" fill="#f0f0f0">/submissions/{id}/checks</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="568" fill="#bdbdbd">201</text>
+  <text font-size="14" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="591" y="675" fill="#bdbdbd">GET — история проверок. POST — новый запуск.</text>
+  <rect x="576" y="707" width="504" height="211" fill="#171717" stroke="#888888" />
+  <rect x="577" y="708" width="502" height="43" fill="#292929" stroke="none" />
+  <text font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="591" y="737" fill="#e4e4e4">Ручные оценки</text>
+  <rect x="590" y="759" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="772" fill="#e4e4e4">POST</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="772" fill="#f0f0f0">/submissions/{id}/review</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="772" fill="#bdbdbd">201</text>
+  <rect x="590" y="782" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="795" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="795" fill="#f0f0f0">/submissions/{id}/review</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="795" fill="#bdbdbd">200</text>
+  <rect x="590" y="805" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="818" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="818" fill="#f0f0f0">/submissions/{id}/review/{review_id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="818" fill="#bdbdbd">200</text>
+  <rect x="590" y="828" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="624.0" y="841" fill="#e4e4e4">PATCH</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="669" y="841" fill="#f0f0f0">/submissions/{id}/review/{review_id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1049.5" y="841" fill="#bdbdbd">200</text>
+  <text font-size="14" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="591" y="902" fill="#bdbdbd">История оценок и редактирование конкретной записи.</text>
+  <rect x="1100" y="203" width="504" height="37" fill="#292929" stroke="none" />
+  <text font-size="18" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="1114" y="227" fill="#e4e4e4">Сходство и интеграции</text>
+  <rect x="1100" y="253" width="504" height="211" fill="#171717" stroke="#888888" />
+  <rect x="1101" y="254" width="502" height="43" fill="#292929" stroke="none" />
+  <text font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="1115" y="283" fill="#e4e4e4">Анализ сходства</text>
+  <rect x="1114" y="305" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1148.0" y="318" fill="#e4e4e4">POST</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="1193" y="318" fill="#f0f0f0">/similarity-runs</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1573.5" y="318" fill="#bdbdbd">201</text>
+  <rect x="1114" y="328" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1148.0" y="341" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="1193" y="341" fill="#f0f0f0">/similarity-runs</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1573.5" y="341" fill="#bdbdbd">200</text>
+  <rect x="1114" y="351" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1148.0" y="364" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="1193" y="364" fill="#f0f0f0">/similarity-runs/{id}</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1573.5" y="364" fill="#bdbdbd">200</text>
+  <text font-size="14" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="1115" y="448" fill="#bdbdbd">Сравниваются снимки одного задания.</text>
+  <rect x="1100" y="480" width="504" height="211" fill="#171717" stroke="#888888" />
+  <rect x="1101" y="481" width="502" height="43" fill="#292929" stroke="none" />
+  <text font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="1115" y="510" fill="#e4e4e4">Результаты от исполнителей</text>
+  <rect x="1114" y="532" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1148.0" y="545" fill="#e4e4e4">POST</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="1193" y="545" fill="#f0f0f0">/webhooks/check-events</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1573.5" y="545" fill="#bdbdbd">200</text>
+  <rect x="1114" y="555" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1148.0" y="568" fill="#e4e4e4">POST</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="1193" y="568" fill="#f0f0f0">/webhooks/similarity-events</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1573.5" y="568" fill="#bdbdbd">200</text>
+  <text font-size="14" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="1115" y="675" fill="#bdbdbd">X-Webhook-Signature + X-Webhook-Timestamp.</text>
+  <rect x="1100" y="707" width="504" height="211" fill="#171717" stroke="#888888" />
+  <rect x="1101" y="708" width="502" height="43" fill="#292929" stroke="none" />
+  <text font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="start" x="1115" y="737" fill="#e4e4e4">Состояние и документация</text>
+  <rect x="1114" y="759" width="68" height="20" fill="#292929" stroke="none" />
+  <text font-size="12" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1148.0" y="772" fill="#f5f5f5">GET</text>
+  <text font-size="13" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="400" text-anchor="start" x="1193" y="772" fill="#f0f0f0">/health</text>
+  <text font-size="13" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle" x="1573.5" y="772" fill="#bdbdbd">200</text>
+  <text font-size="14" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="1115" y="902" fill="#bdbdbd">Публичная проверка процесса. /docs и /openapi.json.</text>
+  <text font-size="15" font-family="Arial, Liberation Sans, sans-serif" font-weight="400" text-anchor="start" x="54" y="952" fill="#bdbdbd">Справа указан успешный HTTP-статус. Превышение пользовательского лимита возвращает 429 и Retry-After.</text>
+</svg>

@@ -139,10 +139,12 @@ Black и isort, стиль — Ruff, типы — mypy. Исключения д�
 ## Kubernetes и Argo CD
 
 Образ: `registry.faberge-eggs.ru/backend-labs/course-service`.
-Проект `backend-labs` в Harbor публичный: для скачивания образа Secret не нужен. Workflow
+Для скачивания приватного образа API, worker, Beat и миграционный Job используют
+`imagePullSecrets` с именем `course-registry-auth` в namespace `course-service`. Workflow
 [`.github/workflows/cicd.yml`](../.github/workflows/cicd.yml) использует GitHub Secrets
 `HARBOR_USERNAME` и `HARBOR_PASSWORD` для публикации. Учётной записи нужны права
-push в этот проект. GitHub Actions также нужны права записи в репозиторий
+push в этот проект. Для Kubernetes можно использовать отдельный robot account проекта
+`backend-labs` с правом `Pull Repository`. GitHub Actions также нужны права записи в репозиторий
 для автоматического обновления dev-тега; правила защиты `main` должны допускать
 этот коммит от workflow.
 
@@ -179,8 +181,14 @@ dev overlay. В кластере нужны установленный Argo CD, 
 `--controller-name` и `--controller-namespace`. Контекст можно явно задать
 через `--context`.
 
+Для приватного Harbor после запечатывания основных секретов запустите
+`python3 scripts/seal-course-secrets.py --controller-namespace infrastructure-dev --registry-only`
+из корня репозитория. Подставьте namespace своего контроллера, если он отличается.
+Скрипт запросит логин Harbor и пароль или токен, добавит `course-registry-auth`
+в существующий файл и сохранит ранее запечатанные значения PostgreSQL и приложения.
+
 Добавьте в коммит `argocd/secrets/course-stack.sealed.yaml` и опубликуйте его
-в `main` до первого запуска. Этот файл создаётся только скриптом, в нём два
+в `main` до первого запуска. Этот файл создаётся только скриптом и содержит
 `SealedSecret` для namespace `course-service`. Пароли и исходные Secret остаются
 в памяти во время выполнения. Дочернее приложение секретов ждёт файл в Git
 и успешное распечатывание перед синхронизацией баз. Затем выполните:

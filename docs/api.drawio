@@ -1,0 +1,542 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="api" name="Карта HTTP API">
+    <mxGraphModel dx="1656" dy="1002" grid="1" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1656" pageHeight="1002" background="#101010" math="0" shadow="0" gridSize="10" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="visual-0" value="Карта HTTP API" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=36;fontColor=#f0f0f0;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="52" y="27" width="1552" height="46.08" />
+        </mxCell>
+        <mxCell id="visual-1" value="course-service  /  OpenAPI 3.1  /  базовый путь /api/v1" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="54" y="80" width="1548" height="21.76" />
+        </mxCell>
+        <mxCell id="visual-2" value="" style="rounded=0;html=0;fillColor=#222222;strokeColor=#646464;strokeWidth=1;dashed=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="52" y="119" width="1552" height="61" />
+        </mxCell>
+        <mxCell id="visual-3" value="Аутентификация и доступ" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="68" y="134" width="285" height="23.04" />
+        </mxCell>
+        <mxCell id="visual-4" value="Bearer / mock  ·  видимость по роли и связи с курсом  ·  Idempotency-Key для POST ресурсов" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="352" y="135" width="1220" height="20.48" />
+        </mxCell>
+        <mxCell id="visual-5" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="52" y="203" width="504" height="37" />
+        </mxCell>
+        <mxCell id="visual-6" value="Курсы и задания" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="66" y="209" width="440" height="23.04" />
+        </mxCell>
+        <mxCell id="courses" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="52" y="253" width="504" height="211" />
+        </mxCell>
+        <mxCell id="courses-box" value="" style="rounded=0;html=0;fillColor=#171717;strokeColor=#888888;strokeWidth=1;dashed=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="0" y="0" width="504" height="211" />
+        </mxCell>
+        <mxCell id="visual-9" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="1" y="1" width="502" height="43" />
+        </mxCell>
+        <mxCell id="visual-10" value="Курсы" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="15" y="10" width="474" height="25.6" />
+        </mxCell>
+        <mxCell id="visual-11" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="52" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-12" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="53" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-13" value="/courses" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="93" y="52" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-14" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="456" y="52" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-15" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="75" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-16" value="POST" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="76" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-17" value="/courses" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="93" y="75" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-18" value="201" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="456" y="75" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-19" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="98" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-20" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="99" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-21" value="/courses/{id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="93" y="98" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-22" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="456" y="98" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-23" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="121" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-24" value="PATCH" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="122" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-25" value="/courses/{id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="93" y="121" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-26" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="456" y="121" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-27" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="144" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-28" value="DELETE" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#d3d3d3;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="14" y="145" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-29" value="/courses/{id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="93" y="144" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-30" value="204" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="456" y="144" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-31" value="Список: status, offset, limit, sort." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="courses">
+          <mxGeometry as="geometry" x="15" y="181" width="474" height="17.92" />
+        </mxCell>
+        <mxCell id="students" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="52" y="480" width="504" height="211" />
+        </mxCell>
+        <mxCell id="students-box" value="" style="rounded=0;html=0;fillColor=#171717;strokeColor=#888888;strokeWidth=1;dashed=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="0" y="0" width="504" height="211" />
+        </mxCell>
+        <mxCell id="visual-34" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="1" y="1" width="502" height="43" />
+        </mxCell>
+        <mxCell id="visual-35" value="Участники курса" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="15" y="10" width="474" height="25.6" />
+        </mxCell>
+        <mxCell id="visual-36" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="14" y="52" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-37" value="POST" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="14" y="53" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-38" value="/courses/{id}/students" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="93" y="52" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-39" value="201" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="456" y="52" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-40" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="14" y="75" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-41" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="14" y="76" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-42" value="/courses/{id}/students" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="93" y="75" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-43" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="456" y="75" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-44" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="14" y="98" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-45" value="DELETE" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#d3d3d3;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="14" y="99" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-46" value="/courses/{id}/students/{student_id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="93" y="98" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-47" value="204" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="456" y="98" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-48" value="Видимость по курсу; запись и отчисление." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="students">
+          <mxGeometry as="geometry" x="15" y="181" width="474" height="17.92" />
+        </mxCell>
+        <mxCell id="assignments" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="52" y="707" width="504" height="211" />
+        </mxCell>
+        <mxCell id="assignments-box" value="" style="rounded=0;html=0;fillColor=#171717;strokeColor=#888888;strokeWidth=1;dashed=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="0" y="0" width="504" height="211" />
+        </mxCell>
+        <mxCell id="visual-51" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="1" y="1" width="502" height="43" />
+        </mxCell>
+        <mxCell id="visual-52" value="Задания" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="15" y="10" width="474" height="25.6" />
+        </mxCell>
+        <mxCell id="visual-53" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="52" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-54" value="POST" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="53" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-55" value="/assignments" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="93" y="52" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-56" value="201" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="456" y="52" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-57" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="75" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-58" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="76" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-59" value="/assignments" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="93" y="75" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-60" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="456" y="75" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-61" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="98" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-62" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="99" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-63" value="/assignments/{id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="93" y="98" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-64" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="456" y="98" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-65" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="121" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-66" value="PATCH" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="122" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-67" value="/assignments/{id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="93" y="121" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-68" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="456" y="121" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-69" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="144" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-70" value="DELETE" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#d3d3d3;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="14" y="145" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-71" value="/assignments/{id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="93" y="144" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-72" value="204" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="456" y="144" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-73" value="Задание входит в курс; список фильтруется по course_id." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="assignments">
+          <mxGeometry as="geometry" x="15" y="181" width="474" height="17.92" />
+        </mxCell>
+        <mxCell id="visual-74" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="576" y="203" width="504" height="37" />
+        </mxCell>
+        <mxCell id="visual-75" value="Сдача и результат" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="590" y="209" width="440" height="23.04" />
+        </mxCell>
+        <mxCell id="submissions" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="576" y="253" width="504" height="211" />
+        </mxCell>
+        <mxCell id="submissions-box" value="" style="rounded=0;html=0;fillColor=#171717;strokeColor=#888888;strokeWidth=1;dashed=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="0" y="0" width="504" height="211" />
+        </mxCell>
+        <mxCell id="visual-78" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="1" y="1" width="502" height="43" />
+        </mxCell>
+        <mxCell id="visual-79" value="Сдачи и артефакты" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="15" y="10" width="474" height="25.6" />
+        </mxCell>
+        <mxCell id="visual-80" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="52" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-81" value="POST" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="53" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-82" value="/submissions" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="93" y="52" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-83" value="201" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="456" y="52" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-84" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="75" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-85" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="76" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-86" value="/submissions" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="93" y="75" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-87" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="456" y="75" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-88" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="98" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-89" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="99" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-90" value="/submissions/{id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="93" y="98" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-91" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="456" y="98" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-92" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="121" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-93" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="122" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-94" value="/submissions/{id}/artifacts" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="93" y="121" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-95" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="456" y="121" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-96" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="144" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-97" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="14" y="145" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-98" value="/submissions/{id}/snapshot" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="93" y="144" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-99" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="456" y="144" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-100" value="Попытка принадлежит студенту и заданию." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="submissions">
+          <mxGeometry as="geometry" x="15" y="181" width="474" height="17.92" />
+        </mxCell>
+        <mxCell id="checks" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="576" y="480" width="504" height="211" />
+        </mxCell>
+        <mxCell id="checks-box" value="" style="rounded=0;html=0;fillColor=#171717;strokeColor=#888888;strokeWidth=1;dashed=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="0" y="0" width="504" height="211" />
+        </mxCell>
+        <mxCell id="visual-103" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="1" y="1" width="502" height="43" />
+        </mxCell>
+        <mxCell id="visual-104" value="Автоматические проверки" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="15" y="10" width="474" height="25.6" />
+        </mxCell>
+        <mxCell id="visual-105" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="14" y="52" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-106" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="14" y="53" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-107" value="/submissions/{id}/checks" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="93" y="52" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-108" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="456" y="52" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-109" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="14" y="75" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-110" value="POST" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="14" y="76" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-111" value="/submissions/{id}/checks" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="93" y="75" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-112" value="201" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="456" y="75" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-113" value="GET — история проверок. POST — новый запуск." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="checks">
+          <mxGeometry as="geometry" x="15" y="181" width="474" height="17.92" />
+        </mxCell>
+        <mxCell id="reviews" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="576" y="707" width="504" height="211" />
+        </mxCell>
+        <mxCell id="reviews-box" value="" style="rounded=0;html=0;fillColor=#171717;strokeColor=#888888;strokeWidth=1;dashed=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="0" y="0" width="504" height="211" />
+        </mxCell>
+        <mxCell id="visual-116" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="1" y="1" width="502" height="43" />
+        </mxCell>
+        <mxCell id="visual-117" value="Ручные оценки" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="15" y="10" width="474" height="25.6" />
+        </mxCell>
+        <mxCell id="visual-118" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="14" y="52" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-119" value="POST" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="14" y="53" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-120" value="/submissions/{id}/review" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="93" y="52" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-121" value="201" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="456" y="52" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-122" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="14" y="75" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-123" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="14" y="76" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-124" value="/submissions/{id}/review" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="93" y="75" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-125" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="456" y="75" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-126" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="14" y="98" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-127" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="14" y="99" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-128" value="/submissions/{id}/review/{review_id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="93" y="98" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-129" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="456" y="98" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-130" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="14" y="121" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-131" value="PATCH" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="14" y="122" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-132" value="/submissions/{id}/review/{review_id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="93" y="121" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-133" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="456" y="121" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-134" value="История оценок и редактирование конкретной записи." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="reviews">
+          <mxGeometry as="geometry" x="15" y="181" width="474" height="17.92" />
+        </mxCell>
+        <mxCell id="visual-135" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1100" y="203" width="504" height="37" />
+        </mxCell>
+        <mxCell id="visual-136" value="Сходство и интеграции" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1114" y="209" width="440" height="23.04" />
+        </mxCell>
+        <mxCell id="similarities" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1100" y="253" width="504" height="211" />
+        </mxCell>
+        <mxCell id="similarities-box" value="" style="rounded=0;html=0;fillColor=#171717;strokeColor=#888888;strokeWidth=1;dashed=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="0" y="0" width="504" height="211" />
+        </mxCell>
+        <mxCell id="visual-139" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="1" y="1" width="502" height="43" />
+        </mxCell>
+        <mxCell id="visual-140" value="Анализ сходства" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="15" y="10" width="474" height="25.6" />
+        </mxCell>
+        <mxCell id="visual-141" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="14" y="52" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-142" value="POST" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="14" y="53" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-143" value="/similarity-runs" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="93" y="52" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-144" value="201" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="456" y="52" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-145" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="14" y="75" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-146" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="14" y="76" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-147" value="/similarity-runs" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="93" y="75" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-148" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="456" y="75" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-149" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="14" y="98" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-150" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="14" y="99" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-151" value="/similarity-runs/{id}" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="93" y="98" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-152" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="456" y="98" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-153" value="Сравниваются снимки одного задания." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="similarities">
+          <mxGeometry as="geometry" x="15" y="181" width="474" height="17.92" />
+        </mxCell>
+        <mxCell id="webhooks" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1100" y="480" width="504" height="211" />
+        </mxCell>
+        <mxCell id="webhooks-box" value="" style="rounded=0;html=0;fillColor=#171717;strokeColor=#888888;strokeWidth=1;dashed=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="0" y="0" width="504" height="211" />
+        </mxCell>
+        <mxCell id="visual-156" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="1" y="1" width="502" height="43" />
+        </mxCell>
+        <mxCell id="visual-157" value="Результаты от исполнителей" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="15" y="10" width="474" height="25.6" />
+        </mxCell>
+        <mxCell id="visual-158" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="14" y="52" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-159" value="POST" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="14" y="53" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-160" value="/webhooks/check-events" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="93" y="52" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-161" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="456" y="52" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-162" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="14" y="75" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-163" value="POST" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="14" y="76" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-164" value="/webhooks/similarity-events" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="93" y="75" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-165" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="456" y="75" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-166" value="X-Webhook-Signature + X-Webhook-Timestamp." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="webhooks">
+          <mxGeometry as="geometry" x="15" y="181" width="474" height="17.92" />
+        </mxCell>
+        <mxCell id="health" value="" style="group;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1100" y="707" width="504" height="211" />
+        </mxCell>
+        <mxCell id="health-box" value="" style="rounded=0;html=0;fillColor=#171717;strokeColor=#888888;strokeWidth=1;dashed=0;" vertex="1" parent="health">
+          <mxGeometry as="geometry" x="0" y="0" width="504" height="211" />
+        </mxCell>
+        <mxCell id="visual-169" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="health">
+          <mxGeometry as="geometry" x="1" y="1" width="502" height="43" />
+        </mxCell>
+        <mxCell id="visual-170" value="Состояние и документация" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontColor=#e4e4e4;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="health">
+          <mxGeometry as="geometry" x="15" y="10" width="474" height="25.6" />
+        </mxCell>
+        <mxCell id="visual-171" value="" style="rounded=0;html=0;fillColor=#292929;strokeColor=none;strokeWidth=1;dashed=0;" vertex="1" parent="health">
+          <mxGeometry as="geometry" x="14" y="52" width="68" height="20" />
+        </mxCell>
+        <mxCell id="visual-172" value="GET" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=12;fontColor=#f5f5f5;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="health">
+          <mxGeometry as="geometry" x="14" y="53" width="68" height="15.36" />
+        </mxCell>
+        <mxCell id="visual-173" value="/health" style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Consolas;fontSize=13;fontColor=#f0f0f0;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="health">
+          <mxGeometry as="geometry" x="93" y="52" width="354" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-174" value="200" style="text;html=0;align=center;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=13;fontColor=#bdbdbd;fontStyle=1;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="health">
+          <mxGeometry as="geometry" x="456" y="52" width="35" height="16.64" />
+        </mxCell>
+        <mxCell id="visual-175" value="Публичная проверка процесса. /docs и /openapi.json." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="health">
+          <mxGeometry as="geometry" x="15" y="181" width="474" height="17.92" />
+        </mxCell>
+        <mxCell id="visual-176" value="Справа указан успешный HTTP-статус. Превышение пользовательского лимита возвращает 429 и Retry-After." style="text;html=0;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=15;fontColor=#bdbdbd;fontStyle=0;strokeColor=none;fillColor=none;connectable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="54" y="937" width="1495" height="19.2" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
