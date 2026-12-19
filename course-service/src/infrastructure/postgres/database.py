@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 
 from src.core import entities as e
+from src.core.delivery import DeliveryFailure
 from src.core.errors import DomainError
 from src.core.ports import OutboxRepository
 from src.core.ports import PageReader as PageReaderPort
@@ -47,7 +48,8 @@ class SqlRepository:
 
     async def find(self, *, for_update=False, **filters):
         statement = (
-            select(self.model).filter_by(**filters).execution_options(populate_existing=True)
+            select(self.model).filter_by(
+                **filters).execution_options(populate_existing=True)
         )
         if for_update:
             statement = statement.with_for_update()
@@ -81,14 +83,17 @@ class SqlRepository:
 
 
 class SqlOutboxRepository(SqlRepository):
-    async def claim_next(self, now: datetime, lease_until: datetime, token: UUID):
+    async def claim_next(
+        self, now: datetime, lease_until: datetime, token: UUID, *, max_attempts: int = 5
+    ):
         statement = (
             select(m.OutboxMessage)
             .where(
                 m.OutboxMessage.published_at.is_(None),
                 m.OutboxMessage.stopped_at.is_(None),
                 m.OutboxMessage.next_attempt_at <= now,
-                (m.OutboxMessage.lease_until.is_(None) | (m.OutboxMessage.lease_until <= now)),
+                (m.OutboxMessage.lease_until.is_(None) |
+                 (m.OutboxMessage.lease_until <= now)),
             )
             .order_by(
                 m.OutboxMessage.next_attempt_at, m.OutboxMessage.created_at, m.OutboxMessage.id
@@ -99,8 +104,13 @@ class SqlOutboxRepository(SqlRepository):
         row = (await self.uow.execute(statement)).scalar_one_or_none()
         if row is None:
             return None
-        row.lease_until, row.lease_token = lease_until, token
-        row.attempts += 1
+        if row.attempts >= max_attempts:
+            row.lease_until, row.lease_token = None, None
+            row.stopped_at = now
+            row.last_error = DeliveryFailure.ATTEMPTS_EXHAUSTED.value
+        else:
+            row.lease_until, row.lease_token = lease_until, token
+            row.attempts += 1
         row.updated_at = now
         await self.uow.flush()
         return domain(row, e.OutboxMessage)
@@ -191,7 +201,8 @@ class SqlUnitOfWork:
         await self.session.rollback()
 
     async def lock(self, name: str):
-        key = int.from_bytes(hashlib.sha256(name.encode()).digest()[:8], "big", signed=True)
+        key = int.from_bytes(hashlib.sha256(name.encode()).digest()[
+                             :8], "big", signed=True)
         await self.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
 
 
@@ -212,7 +223,8 @@ class Database:
         if null_pool:
             options["poolclass"] = NullPool
         else:
-            options.update(pool_size=pool_size, max_overflow=max_overflow, pool_pre_ping=True)
+            options.update(pool_size=pool_size,
+                           max_overflow=max_overflow, pool_pre_ping=True)
         self.engine = create_async_engine(url, **options)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
         self.lock_timeout_seconds = lock_timeout_seconds

@@ -3,7 +3,10 @@ from uuid import UUID
 from src.core import entities as e
 from src.core.errors import DomainError
 from src.core.identity import Role
-from src.core.services.common import Service, query_page, required
+from src.core.ports import CourseListCache
+from src.core.schemas.common import PageParams
+from src.core.schemas.courses import Courses, CourseStatus
+from src.core.services.common import Service, page_order, query_page, required
 
 
 class CoursesService(Service):
@@ -20,8 +23,31 @@ class CoursesService(Service):
 
             return await self.create_once(uow, key, "/api/v1/courses", data, create)
 
-    async def list(self, page, status=None):
+    async def list(
+        self,
+        page: PageParams,
+        status: CourseStatus | None = None,
+        cache: CourseListCache | None = None,
+    ):
         self.role(Role.ADMIN, Role.PROFESSOR, Role.STUDENT)
+        if cache is None:
+            return await self._list_page(page, status)
+        field, direction = page_order(page, ("title",))
+        async with self.transaction() as uow:
+            revision = await uow.pages.course_list_revision()
+        roles = ",".join(sorted(self.user.roles))
+        key = (
+            f"{revision}:{self.user.user_id}:{roles}:{page.offset}:{page.limit}:"
+            f"{status or ''}:{field}:{direction}"
+        )
+        cached = await cache.get(key)
+        if cached is not None:
+            return cached
+        result = Courses.model_validate(await self._list_page(page, status))
+        await cache.put(key, result)
+        return result
+
+    async def _list_page(self, page, status):
         async with self.transaction() as uow:
             return await query_page(uow, "courses", self.user, page, ("title",), status=status)
 

@@ -23,6 +23,7 @@ class OutboxProcessor:
         send_timeout_seconds: float = 5,
         retry_base_seconds: float = 2,
         retry_max_seconds: float = 60,
+        max_attempts: int = 5,
         transaction_timeout_seconds: float = 5,
         clock: Callable[[], datetime] = utcnow,
         jitter: Callable[[float, float], float] = random.uniform,
@@ -33,6 +34,7 @@ class OutboxProcessor:
         self.send_timeout_seconds = send_timeout_seconds
         self.retry_base_seconds = retry_base_seconds
         self.retry_max_seconds = retry_max_seconds
+        self.max_attempts = max_attempts
         self.transaction_timeout_seconds = transaction_timeout_seconds
         self.clock = clock
         self.jitter = jitter
@@ -51,7 +53,10 @@ class OutboxProcessor:
         async with transaction(self.factory, self.transaction_timeout_seconds) as uow:
             now = self.clock()
             return await uow.outbox.claim_next(
-                now, now + timedelta(seconds=self.lease_seconds), uuid4()
+                now,
+                now + timedelta(seconds=self.lease_seconds),
+                uuid4(),
+                max_attempts=self.max_attempts,
             )
 
     async def settle(
@@ -79,12 +84,13 @@ class OutboxProcessor:
                 row.published_at = now
                 row.last_error = None
             else:
-                row.next_attempt_at = now + timedelta(
-                    seconds=max(self.retry_delay(row.attempts), retry_after or 0)
-                )
                 row.last_error = error
-                if not retryable:
+                if not retryable or row.attempts >= self.max_attempts:
                     row.stopped_at = now
+                else:
+                    row.next_attempt_at = now + timedelta(
+                        seconds=max(self.retry_delay(row.attempts), retry_after or 0)
+                    )
             row.lease_until = None
             row.lease_token = None
             row.updated_at = now
@@ -96,6 +102,9 @@ class OutboxProcessor:
         message = await self.claim()
         if message is None:
             return False
+        if message.stopped_at is not None:
+            logger.warning("Outbox attempts exhausted event_id=%s", message.id)
+            return True
         error = None
         retryable = True
         retry_after = None

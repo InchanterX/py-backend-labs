@@ -135,7 +135,7 @@ class Service:
         await uow.outbox.add(message)
 
 
-async def query_page(uow, resource, user, page, fields=(), default="created_at", **filters):
+def page_order(page, fields=(), default="created_at") -> tuple[str, str]:
     parts = (page.sort or f"{default}:desc").split(":")
     if (
         len(parts) != 2
@@ -143,6 +143,11 @@ async def query_page(uow, resource, user, page, fields=(), default="created_at",
         or parts[1] not in {"asc", "desc"}
     ):
         raise DomainError(422, "VALIDATION_ERROR", "Invalid sort field or direction")
+    return parts[0], parts[1]
+
+
+async def query_page(uow, resource, user, page, fields=(), default="created_at", **filters):
+    field, direction = page_order(page, fields, default)
     return await uow.pages.fetch(
-        resource, user, page.offset, page.limit, parts[0], parts[1] == "desc", filters
+        resource, user, page.offset, page.limit, field, direction == "desc", filters
     )

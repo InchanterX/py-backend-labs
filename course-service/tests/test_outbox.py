@@ -44,7 +44,8 @@ def context(database):
 
     factory = database
 
-    processor = OutboxProcessor(factory, sender, clock=clock, jitter=lambda low, high: high)
+    processor = OutboxProcessor(
+        factory, sender, clock=clock, jitter=lambda low, high: high)
     return factory, clock, sender, processor
 
 
@@ -103,6 +104,7 @@ async def test_commit_boundary_and_success(context):
 
 async def test_retry_schedule_caps_and_error_sanitization(context, caplog):
     factory, clock, sender, processor = context
+    processor.max_attempts = 8
     event = await enqueue(factory, clock)
     sender.failure = RuntimeError("secret token at https://user:password@test")
     for delay in [2, 4, 8, 16, 32, 60, 60]:
@@ -121,6 +123,29 @@ async def test_retry_schedule_caps_and_error_sanitization(context, caplog):
     sender.failure = None
     assert await processor.run_once()
     assert (await read(factory, event.id)).last_error is None
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+async def test_delivery_attempt_limit(context, interrupted):
+    factory, clock, sender, processor = context
+    processor.max_attempts = 2
+    sender.failure = RuntimeError("temporary")
+    event = await enqueue(factory, clock)
+    assert await processor.run_once()
+    clock.advance(2)
+    if interrupted:
+        claimed = await processor.claim()
+        assert claimed is not None and claimed.attempts == 2
+        clock.advance(processor.lease_seconds)
+    assert await processor.run_once()
+    stored = await read(factory, event.id)
+    assert stored.attempts == 2 and stored.stopped_at == clock()
+    assert stored.lease_until is stored.lease_token is stored.published_at is None
+    assert stored.last_error == (
+        "ATTEMPTS_EXHAUSTED" if interrupted else "SEND_FAILED")
+    assert len(sender.messages) == (1 if interrupted else 2)
+    clock.advance(120)
+    assert not await processor.run_once()
 
 
 async def test_competing_processors_and_io_outside_uow(context):
@@ -241,7 +266,8 @@ async def test_processor_bounds_send_duration(context):
 
 @pytest.mark.parametrize(
     "event_type,path",
-    [("CodeCheckRequested", "/api/checks"), ("SimilarityCheckRequested", "/api/similarity-runs")],
+    [("CodeCheckRequested", "/api/checks"),
+     ("SimilarityCheckRequested", "/api/similarity-runs")],
 )
 async def test_http_routing_envelope_headers_and_2xx(context, event_type, path):
     factory, clock, _, _ = context
@@ -253,7 +279,8 @@ async def test_http_routing_envelope_headers_and_2xx(context, event_type, path):
         return httpx.Response(202, json={"accepted": True})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
-        adapter = HttpEventSender(http, "https://checks.test/api/", "https://similarity.test/api/")
+        adapter = HttpEventSender(
+            http, "https://checks.test/api/", "https://similarity.test/api/")
         await adapter.send(event)
         await adapter.send(event)
     assert len(requests) == 2
@@ -290,7 +317,8 @@ async def test_http_failures_persist_only_safe_code(context, mode, code):
         return httpx.Response(int(mode), text="secret", headers={"Location": "https://other.test"})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
-        processor.sender = HttpEventSender(http, "https://checks.test", "https://similarity.test")
+        processor.sender = HttpEventSender(
+            http, "https://checks.test", "https://similarity.test")
         assert await processor.run_once()
     stored = await read(factory, event.id)
     assert stored.last_error == code
@@ -384,7 +412,8 @@ async def test_runner_continues_after_storage_failure(context, monkeypatch):
 )
 def test_configuration_rejects_invalid_outbox(changes):
     with pytest.raises(ValidationError):
-        Settings(auth=AuthSettings(provider="mock", _env_file=None), _env_file=None, **changes)
+        Settings(auth=AuthSettings(provider="mock", _env_file=None),
+                 _env_file=None, **changes)
 
 
 def test_lifespan_starts_and_stops_runner(settings):
@@ -475,14 +504,17 @@ def test_http_submission_is_dispatched_automatically(settings, monkeypatch):
     with TestClient(app) as client:
 
         def post(path, body):
-            response = client.post(path, json=body, headers={"Idempotency-Key": str(uuid4())})
+            response = client.post(path, json=body, headers={
+                                   "Idempotency-Key": str(uuid4())})
             assert response.status_code == 201, response.json()
             return response.json()
 
         course = post(
-            "/api/v1/courses", {"title": "Python backend course", "teacher_id": str(user.user_id)}
+            "/api/v1/courses", {"title": "Python backend course",
+                                "teacher_id": str(user.user_id)}
         )
-        post(f"/api/v1/courses/{course['id']}/students", {"student_id": str(user.user_id)})
+        post(f"/api/v1/courses/{course['id']}/students",
+             {"student_id": str(user.user_id)})
         today = str(utcnow().date())
         assignment = post(
             "/api/v1/assignments",
@@ -495,17 +527,21 @@ def test_http_submission_is_dispatched_automatically(settings, monkeypatch):
             },
         )
         assert (
-            client.patch(f"/api/v1/courses/{course['id']}", json={"status": "ACTIVE"}).status_code
+            client.patch(
+                f"/api/v1/courses/{course['id']}", json={"status": "ACTIVE"}).status_code
             == 200
         )
         submission = post(
             "/api/v1/submissions",
-            {"assignment_id": assignment["id"], "repository_url": "https://repo.test/source"},
+            {"assignment_id": assignment["id"],
+                "repository_url": "https://repo.test/source"},
         )
         event = client.portal.call(wait_for_publication)
         assert len(received) == 1
         assert received[0].url == "https://checks.test/checks"
         assert received[0].headers["Idempotency-Key"] == str(event.id)
-        assert json.loads(received[0].content)["payload"]["submission_id"] == submission["id"]
+        assert json.loads(received[0].content)[
+            "payload"]["submission_id"] == submission["id"]
         # Acceptance is not a completed code check.
-        assert client.get(f"/api/v1/submissions/{submission['id']}").json()["status"] == "SUBMITTED"
+        assert client.get(
+            f"/api/v1/submissions/{submission['id']}").json()["status"] == "SUBMITTED"

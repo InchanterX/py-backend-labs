@@ -4,6 +4,7 @@ from typing import Protocol, Self, runtime_checkable
 from uuid import UUID
 
 from src.core import entities as e
+from src.core.schemas.courses import Courses
 
 
 class Repository[T: e.Entity](Protocol):
@@ -17,7 +18,7 @@ class Repository[T: e.Entity](Protocol):
 
 class OutboxRepository(Repository[e.OutboxMessage], Protocol):
     async def claim_next(
-        self, now: datetime, lease_until: datetime, token: UUID
+        self, now: datetime, lease_until: datetime, token: UUID, *, max_attempts: int = 5
     ) -> e.OutboxMessage | None:
         """Atomically select and reserve one due message within the UoW."""
         ...
@@ -38,6 +39,12 @@ class BoundedEventSender(EventSender, Protocol):
 
 class PageReader(Protocol):
     async def fetch(self, resource, user, offset, limit, field, descending, filters) -> dict: ...
+    async def course_list_revision(self) -> UUID: ...
+
+
+class CourseListCache(Protocol):
+    async def get(self, key: str) -> Courses | None: ...
+    async def put(self, key: str, page: Courses) -> None: ...
 
 
 class UnitOfWork(Protocol):

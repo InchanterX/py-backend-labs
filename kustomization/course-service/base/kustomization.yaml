@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - migration-job.yaml
   - deployment.yaml
+  - celery.yaml
   - service.yaml
 configMapGenerator:
   - name: course-service-config

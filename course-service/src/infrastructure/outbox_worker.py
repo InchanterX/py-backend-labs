@@ -2,9 +2,42 @@ import asyncio
 import logging
 from contextlib import suppress
 
+import httpx
+
+from src.core.config import Settings
+from src.core.ports import UnitOfWorkFactory
 from src.core.services.outbox import OutboxProcessor
+from src.infrastructure.outbox import HttpEventSender
 
 logger = logging.getLogger(__name__)
+
+
+def build_outbox_processor(
+    config: Settings, factory: UnitOfWorkFactory, client: httpx.AsyncClient
+) -> OutboxProcessor:
+    sender = HttpEventSender(
+        client,
+        str(config.checks_base_url),
+        str(config.similarity_base_url),
+        config.outbox_send_timeout_seconds,
+        checks_concurrency=config.checks_concurrency,
+        similarity_concurrency=config.similarity_concurrency,
+        failure_threshold=config.http_failure_threshold,
+        recovery_seconds=config.http_recovery_seconds,
+        connect_timeout=config.http_connect_timeout_seconds,
+        pool_timeout=config.http_pool_timeout_seconds,
+        retry_after_max_seconds=config.http_retry_after_max_seconds,
+    )
+    return OutboxProcessor(
+        factory,
+        sender,
+        lease_seconds=config.outbox_lease_seconds,
+        send_timeout_seconds=config.outbox_send_timeout_seconds,
+        retry_base_seconds=config.outbox_retry_base_seconds,
+        retry_max_seconds=config.outbox_retry_max_seconds,
+        max_attempts=config.outbox_max_attempts,
+        transaction_timeout_seconds=config.transaction_timeout_seconds,
+    )
 
 
 class OutboxRunner:
@@ -24,7 +57,8 @@ class OutboxRunner:
         if self.task is not None and not self.task.done():
             raise RuntimeError("Outbox runner is already running")
         self.stopping.clear()
-        self.task = asyncio.create_task(self.run(), name="course-service-outbox")
+        self.task = asyncio.create_task(
+            self.run(), name="course-service-outbox")
 
     async def stop(self) -> None:
         self.stopping.set()
@@ -43,7 +77,8 @@ class OutboxRunner:
                 processed = await self.processor.run_once()
             except Exception as exc:  # pylint: disable=broad-exception-caught
                 # Leave failed claim/ack transactions recoverable through the lease.
-                logger.error("Outbox iteration failed type=%s", type(exc).__name__)
+                logger.error("Outbox iteration failed type=%s",
+                             type(exc).__name__)
                 processed = False
             if not processed and not self.stopping.is_set():
                 with suppress(TimeoutError):

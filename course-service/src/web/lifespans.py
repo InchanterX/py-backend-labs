@@ -1,16 +1,15 @@
 import logging
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 import httpx
 from fastapi import FastAPI
 
 from src.core.identity import CurrentUser, Role
-from src.core.services.outbox import OutboxProcessor
 from src.infrastructure.checks import HttpCheckResultClient
 from src.infrastructure.identity import KeycloakIdentityProvider, MockIdentityProvider
-from src.infrastructure.outbox import HttpEventSender
-from src.infrastructure.outbox_worker import OutboxRunner
+from src.infrastructure.outbox_worker import OutboxRunner, build_outbox_processor
 from src.infrastructure.postgres.database import Database
+from src.infrastructure.redis import RedisCourseListCache, RedisRateLimiter, create_redis
 
 logger = logging.getLogger(__name__)
 
@@ -42,10 +41,12 @@ async def lifespan_app(app: FastAPI):
     )
     app.state.uow_factory = database
     app.state.database = database
-    async with httpx.AsyncClient(
-        timeout=settings.timeout_seconds, follow_redirects=False
-    ) as client:
-        config = app.state.settings
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(database.close)
+        client = await stack.enter_async_context(
+            httpx.AsyncClient(timeout=settings.timeout_seconds,
+                              follow_redirects=False)
+        )
         app.state.check_client = HttpCheckResultClient(
             client,
             str(config.checks_base_url) if config.checks_base_url else None,
@@ -59,49 +60,32 @@ async def lifespan_app(app: FastAPI):
         if settings.provider == "mock":
             user = CurrentUser(
                 settings.mock_user_id,
-                frozenset(Role(role.strip()) for role in settings.mock_roles.split(",")),
+                frozenset(Role(role.strip())
+                          for role in settings.mock_roles.split(",")),
             )
             app.state.identity_provider = MockIdentityProvider(user)
         else:
-            app.state.identity_provider = KeycloakIdentityProvider(settings, client)
+            app.state.identity_provider = KeycloakIdentityProvider(
+                settings, client)
+        if config.cache_enabled or config.rate_limit_enabled:
+            redis = await stack.enter_async_context(create_redis(config))
+            if config.cache_enabled:
+                app.state.course_list_cache = RedisCourseListCache(
+                    redis, config)
+            if config.rate_limit_enabled:
+                app.state.rate_limiter = RedisRateLimiter(redis, config)
         runner = None
-        if config.outbox_enabled:
-            sender = HttpEventSender(
-                client,
-                str(config.checks_base_url),
-                str(config.similarity_base_url),
-                config.outbox_send_timeout_seconds,
-                checks_concurrency=config.checks_concurrency,
-                similarity_concurrency=config.similarity_concurrency,
-                failure_threshold=config.http_failure_threshold,
-                recovery_seconds=config.http_recovery_seconds,
-                connect_timeout=config.http_connect_timeout_seconds,
-                pool_timeout=config.http_pool_timeout_seconds,
-                retry_after_max_seconds=config.http_retry_after_max_seconds,
-            )
-            processor = OutboxProcessor(
-                app.state.uow_factory,
-                sender,
-                lease_seconds=config.outbox_lease_seconds,
-                send_timeout_seconds=config.outbox_send_timeout_seconds,
-                retry_base_seconds=config.outbox_retry_base_seconds,
-                retry_max_seconds=config.outbox_retry_max_seconds,
-                transaction_timeout_seconds=config.transaction_timeout_seconds,
-            )
+        if config.outbox_enabled and config.outbox_mode == "local":
             runner = OutboxRunner(
-                processor,
+                build_outbox_processor(config, database, client),
                 config.outbox_poll_interval_seconds,
                 config.outbox_shutdown_timeout_seconds,
             )
             runner.start()
+            stack.push_async_callback(runner.stop)
         app.state.outbox_runner = runner
         logger.debug("Lifespan course app startup")
         try:
             yield
         finally:
-            try:
-                if runner is not None:
-                    await runner.stop()
-            finally:
-                await database.close()
             logger.debug("Lifespan course app shutdown")

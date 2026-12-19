@@ -41,8 +41,15 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U course_test -d course_service_test"
           --health-interval 2s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7.4-alpine
+        ports: [6379:6379]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 3s --health-retries 20
     env:
       TEST_DATABASE_URL: postgresql+asyncpg://course_test:course_test@127.0.0.1:5432/course_service_test
+      TEST_REDIS_URL: redis://127.0.0.1:6379/15
     defaults:
       run:
         working-directory: course-service
@@ -64,7 +71,7 @@ jobs:
           uv run --locked isort --check-only src tests
           uv run --locked mypy src --check-untyped-defs
           uv run --locked pylint src --rcfile pyproject.toml
-      - name: Test with PostgreSQL and real HTTP upstream
+      - name: Test with PostgreSQL, Redis and real HTTP upstream
         run: uv run --locked pytest -p no:cacheprovider
       - name: Render Kubernetes manifests
         working-directory: .

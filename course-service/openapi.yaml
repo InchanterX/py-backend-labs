@@ -55,6 +55,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -117,6 +119,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -154,6 +158,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -204,6 +210,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -237,6 +245,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -285,6 +295,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -326,6 +338,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -364,6 +378,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -419,6 +435,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -466,6 +484,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -507,6 +527,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -554,6 +576,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -588,6 +612,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -639,6 +665,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -679,6 +707,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -732,6 +762,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -773,6 +805,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -826,6 +860,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -867,6 +903,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -909,6 +947,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -956,6 +996,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -1001,6 +1043,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -1042,6 +1086,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -1087,6 +1133,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -1125,6 +1173,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -1170,6 +1220,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -1219,6 +1271,8 @@ paths:
               $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -2284,6 +2338,27 @@ components:
       headers:
         X-Request-ID:
           $ref: '#/components/headers/RequestId'
+    RateLimitExceeded:
+      description: ???????? ????? ???????? ???????????????????? ????????????
+      headers:
+        Retry-After:
+          description: ??????? ?????? ???????? ?? ?????? ??????
+          schema:
+            type: integer
+            minimum: 1
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: RATE_LIMIT_EXCEEDED
+              message: RATE_LIMIT_EXCEEDED
+              status: 429
+              path: /api/v1/courses
+              request_id: 00000000-0000-0000-0000-000000000000
     ValidationError:
       description: Ошибка валидации запроса
       content:

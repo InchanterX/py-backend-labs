@@ -4,7 +4,8 @@ from starlette.exceptions import HTTPException
 
 from src.core.errors import DomainError
 from src.core.ports import StorageConflictError
-from src.web.dependencies import get_current_user
+from src.core.schemas import Error
+from src.web.dependencies import enforce_rate_limit
 from src.web.errors import (
     RequestContextMiddleware,
     domain_error,
@@ -25,8 +26,22 @@ def create_app(settings, routers, **params):
     app.add_exception_handler(RequestValidationError, validation_error)
     for router in routers:
         protected = any(
-            route.path != "/api/v1/health" and not route.path.startswith("/api/v1/webhooks/")
+            route.path != "/api/v1/health" and not route.path.startswith(
+                "/api/v1/webhooks/")
             for route in router.routes
         )
-        app.include_router(router, dependencies=[Depends(get_current_user)] if protected else [])
+        if protected:
+            app.include_router(
+                router,
+                dependencies=[Depends(enforce_rate_limit)],
+                responses={
+                    429: {
+                        "model": Error,
+                        "description": "Превышен лимит запросов",
+                        "headers": {"Retry-After": {"schema": {"type": "integer", "minimum": 1}}},
+                    }
+                },
+            )
+        else:
+            app.include_router(router)
     return app

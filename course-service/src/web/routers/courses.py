@@ -3,9 +3,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 
+from src.core.ports import CourseListCache
 from src.core.schemas.courses import Course, CourseCreate, CourseEdit, Courses, CourseStatus
 from src.core.services.courses import CoursesService
-from src.web.dependencies import service_dependency
+from src.web.dependencies import get_course_list_cache, service_dependency
 from src.web.routers.common import (
     API_PREFIX,
     IdempotencyKeyHeader,
@@ -14,7 +15,8 @@ from src.web.routers.common import (
     error_responses,
 )
 
-UseCases = Annotated[CoursesService, Depends(service_dependency(CoursesService))]
+UseCases = Annotated[CoursesService, Depends(
+    service_dependency(CoursesService))]
 courses_router = APIRouter(prefix=API_PREFIX, tags=["Courses"])
 
 
@@ -25,8 +27,13 @@ courses_router = APIRouter(prefix=API_PREFIX, tags=["Courses"])
     responses=error_responses(401, 403, 404, 409, 422, 500, 503),
     summary="Получить список доступных курсов",
 )
-async def list_courses(cases: UseCases, page: PageQuery, status: CourseStatus | None = None):
-    return await cases.list(page, status)
+async def list_courses(
+    cases: UseCases,
+    page: PageQuery,
+    cache: Annotated[CourseListCache | None, Depends(get_course_list_cache)],
+    status: CourseStatus | None = None,
+):
+    return await cases.list(page, status, cache)
 
 
 @courses_router.post(

@@ -77,12 +77,25 @@ class Settings(BaseSettings):
     checks_concurrency: int = Field(default=10, ge=1)
     similarity_base_url: HttpUrl | None = None
     outbox_enabled: bool = False
+    outbox_mode: Literal["local", "celery"] = "local"
+    outbox_max_attempts: int = Field(default=5, ge=1)
     outbox_poll_interval_seconds: float = Field(default=1, gt=0, allow_inf_nan=False)
     outbox_lease_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
     outbox_send_timeout_seconds: float = Field(default=5, gt=0, allow_inf_nan=False)
     outbox_shutdown_timeout_seconds: float = Field(default=5, gt=0, allow_inf_nan=False)
     outbox_retry_base_seconds: float = Field(default=2, gt=0, allow_inf_nan=False)
     outbox_retry_max_seconds: float = Field(default=60, gt=0, allow_inf_nan=False)
+
+    celery_broker_url: SecretStr | None = None
+    celery_worker_concurrency: int = Field(default=2, ge=1)
+    redis_url: SecretStr | None = None
+    redis_key_prefix: str = Field(default="course-service", pattern=r"^[a-zA-Z0-9:_-]+$")
+    redis_timeout_seconds: float = Field(default=0.1, gt=0, allow_inf_nan=False)
+    cache_enabled: bool = False
+    cache_ttl_seconds: int = Field(default=60, ge=1)
+    rate_limit_enabled: bool = False
+    rate_limit_requests: int = Field(default=120, ge=1)
+    rate_limit_window_seconds: int = Field(default=60, ge=1)
 
     similarity_concurrency: int = Field(default=10, ge=1)
     http_failure_threshold: int = Field(default=5, ge=1)
@@ -119,6 +132,10 @@ class Settings(BaseSettings):
             )
         if self.outbox_enabled and not (self.checks_base_url and self.similarity_base_url):
             raise ValueError("Outbox requires CHECKS_BASE_URL and SIMILARITY_BASE_URL")
+        if self.outbox_enabled and self.outbox_mode == "celery" and not self.celery_broker_url:
+            raise ValueError("Celery Outbox requires CELERY_BROKER_URL")
+        if (self.cache_enabled or self.rate_limit_enabled) and not self.redis_url:
+            raise ValueError("Redis features require REDIS_URL")
         return self
 
     model_config = SettingsConfigDict(

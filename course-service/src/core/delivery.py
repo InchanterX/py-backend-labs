@@ -9,6 +9,7 @@ class DeliveryFailure(StrEnum):
     SEND_FAILED = "SEND_FAILED"
     CIRCUIT_OPEN = "CIRCUIT_OPEN"
     INVALID_RESPONSE = "INVALID_RESPONSE"
+    ATTEMPTS_EXHAUSTED = "ATTEMPTS_EXHAUSTED"
 
 
 class DeliveryError(Exception):
