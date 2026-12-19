@@ -44,8 +44,7 @@ async def lifespan_app(app: FastAPI):
     async with AsyncExitStack() as stack:
         stack.push_async_callback(database.close)
         client = await stack.enter_async_context(
-            httpx.AsyncClient(timeout=settings.timeout_seconds,
-                              follow_redirects=False)
+            httpx.AsyncClient(timeout=settings.timeout_seconds, follow_redirects=False)
         )
         app.state.check_client = HttpCheckResultClient(
             client,
@@ -60,18 +59,15 @@ async def lifespan_app(app: FastAPI):
         if settings.provider == "mock":
             user = CurrentUser(
                 settings.mock_user_id,
-                frozenset(Role(role.strip())
-                          for role in settings.mock_roles.split(",")),
+                frozenset(Role(role.strip()) for role in settings.mock_roles.split(",")),
             )
             app.state.identity_provider = MockIdentityProvider(user)
         else:
-            app.state.identity_provider = KeycloakIdentityProvider(
-                settings, client)
+            app.state.identity_provider = KeycloakIdentityProvider(settings, client)
         if config.cache_enabled or config.rate_limit_enabled:
             redis = await stack.enter_async_context(create_redis(config))
             if config.cache_enabled:
-                app.state.course_list_cache = RedisCourseListCache(
-                    redis, config)
+                app.state.course_list_cache = RedisCourseListCache(redis, config)
             if config.rate_limit_enabled:
                 app.state.rate_limiter = RedisRateLimiter(redis, config)
         runner = None

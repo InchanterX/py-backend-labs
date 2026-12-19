@@ -1,5 +1,4 @@
 import asyncio
-import os
 import socket
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -26,8 +25,8 @@ from tests.test_workflow import post
 
 
 @pytest.fixture
-def redis_settings(settings):
-    url = os.getenv("TEST_REDIS_URL")
+def redis_settings(settings, redis_url):
+    url = redis_url
     if not url:
         pytest.skip("Set TEST_REDIS_URL to run tests with Redis")
     prefix = f"course-service:test:{uuid4().hex}"
@@ -64,8 +63,7 @@ def track_course_queries(app):
         ):
             queries.append(statement)
 
-    event.listen(app.state.database.engine.sync_engine,
-                 "before_cursor_execute", count_select)
+    event.listen(app.state.database.engine.sync_engine, "before_cursor_execute", count_select)
     return queries
 
 
@@ -79,8 +77,7 @@ def test_cache_comparison_and_invalidation(redis_settings):
     act_as(cached, admin)
     with TestClient(uncached) as raw, TestClient(cached) as api:
         created = post(
-            raw, courses, {"teacher_id": str(
-                admin.user_id), "title": "Python Backend Course"}
+            raw, courses, {"teacher_id": str(admin.user_id), "title": "Python Backend Course"}
         )
         assert created.status_code == 201
         detail = f"{courses}/{created.json()['id']}"
@@ -94,8 +91,7 @@ def test_cache_comparison_and_invalidation(redis_settings):
         assert api.get(courses).json() == expected
         assert len(cached_queries) == 4  # A hit only reads the revision.
         with Redis.from_url(redis_settings.redis_url.get_secret_value()) as redis:
-            keys = list(redis.scan_iter(
-                f"{redis_settings.redis_key_prefix}:courses:*"))
+            keys = list(redis.scan_iter(f"{redis_settings.redis_key_prefix}:courses:*"))
             assert len(keys) == 1
             assert 0 < redis.ttl(keys[0]) <= redis_settings.cache_ttl_seconds
 
@@ -104,14 +100,11 @@ def test_cache_comparison_and_invalidation(redis_settings):
         act_as(cached, student)
         assert api.get(courses).json()["data"] == []
         assert (
-            post(raw, f"{detail}/students",
-                 {"student_id": str(student.user_id)}).status_code == 201
+            post(raw, f"{detail}/students", {"student_id": str(student.user_id)}).status_code == 201
         )
         assert len(api.get(courses).json()["data"]) == 1
-        assert api.get(courses, params={"status": "DRAFT"}).json()[
-            "data"] == []
-        assert raw.delete(
-            f"{detail}/students/{student.user_id}").status_code == 204
+        assert api.get(courses, params={"status": "DRAFT"}).json()["data"] == []
+        assert raw.delete(f"{detail}/students/{student.user_id}").status_code == 204
         assert api.get(courses).json()["data"] == []
         assert raw.delete(detail).status_code == 204
         act_as(cached, admin)
@@ -119,10 +112,8 @@ def test_cache_comparison_and_invalidation(redis_settings):
 
 
 def test_redis_rate_limit_is_shared_between_api_instances(redis_settings):
-    configs = {"rate_limit_enabled": True,
-               "rate_limit_requests": 2, "rate_limit_window_seconds": 5}
-    first, second = build_app(
-        redis_settings, **configs), build_app(redis_settings, **configs)
+    configs = {"rate_limit_enabled": True, "rate_limit_requests": 2, "rate_limit_window_seconds": 5}
+    first, second = build_app(redis_settings, **configs), build_app(redis_settings, **configs)
     user = CurrentUser(uuid4(), frozenset({Role.STUDENT}))
     act_as(first, user)
     act_as(second, user)
@@ -192,8 +183,7 @@ def test_celery_dispatches_through_redis(redis_settings, database):
                 producer = celery.amqp.Producer(connection)
                 deadline = monotonic() + 10
                 while monotonic() < deadline:
-                    scheduler.apply_async(
-                        entry, producer=producer, advance=False)
+                    scheduler.apply_async(entry, producer=producer, advance=False)
                     stored = asyncio.run(read(database, queued.id))
                     if stored.published_at:
                         break

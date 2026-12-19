@@ -4,6 +4,21 @@ namespace: course-service
 resources:
   - ../../base
   - httproute.yaml
+  - redis.yaml
+configMapGenerator:
+  - name: course-service-config
+    behavior: merge
+    literals:
+      - OUTBOX_ENABLED=true
+      - CACHE_ENABLED=true
+      - RATE_LIMIT_ENABLED=true
+      - CELERY_BROKER_URL=redis://course-service-redis:6379/0
+      - REDIS_URL=redis://course-service-redis:6379/1
+replicas:
+  - name: course-service-worker
+    count: 1
+  - name: course-service-beat
+    count: 1
 images:
   - name: registry.faberge-eggs.ru/backend-labs/course-service
     newTag: sha-cd21caf4d738a3f5c3346f31ea8e82299687224c

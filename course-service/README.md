@@ -40,6 +40,13 @@ API доступно на `/api/v1`, состояние сервиса — `/api
 
 ## Celery, Cache Aside и rate limiting
 
+Для демонстрации лабораторной из корня репозитория запустите
+`docker compose up --build -d`. Корневой Compose запускает PostgreSQL, Redis,
+миграции и API. Единственный опубликованный порт — `127.0.0.1:8000`. Для имени
+образа `course-service/<фамилия>:20261219` задайте `LAB_SURNAME` в корневом `.env`.
+Для доставки через Celery укажите `CHECKS_BASE_URL` и `SIMILARITY_BASE_URL`
+в том же файле и запустите `docker compose --profile outbox up --build -d`.
+
 Для локального запуска на Linux поднимите PostgreSQL и Redis. В `.env` задайте
 `OUTBOX_ENABLED=true`, `OUTBOX_MODE=celery`, адреса обоих HTTP-исполнителей,
 `CACHE_ENABLED=true` и `RATE_LIMIT_ENABLED=true`. В примере окружения Celery
@@ -83,6 +90,16 @@ API берёт страницу из PostgreSQL. `CACHE_ENABLED=false` откл�
 SQL-запросов к данным списка в трёх режимах. Без кэша каждый запрос выполняет
 `COUNT` и выборку страницы. Первый запрос с кэшем дополнительно читает версию.
 На попадании выполняется только чтение версии, а страница приходит из Redis.
+
+CI выполняет юнит-тесты и интеграционные тесты в отдельных заданиях. Интеграционное
+задание поднимает PostgreSQL и Redis через Testcontainers, а перед сборкой образа
+проверяет общее покрытие обеих групп. Из каталога `course-service` их можно
+запустить по отдельности:
+
+```bash
+uv run pytest -m "not integration" --no-cov
+uv run pytest -m integration --testcontainers --no-cov
+```
 
 Тесты используют отдельную БД с именем, оканчивающимся на `_test`;
 каждый тест создаёт изолированную схему и удаляет её после завершения.
@@ -128,7 +145,7 @@ push в этот проект. GitHub Actions также нужны права �
 для автоматического обновления dev-тега; правила защиты `main` должны допускать
 этот коммит от workflow.
 
-На pull request выполняются проверки, тесты с PostgreSQL и сборка Linux/amd64
+На pull request выполняются проверки, юнит- и интеграционные тесты и сборка Linux/amd64
 образа без публикации. После изменения `course-service` в `main` (или ручного
 запуска workflow из `main`) образ получает теги `sha-<полный commit SHA>` и `latest`.
 После проверки запуска образ публикуется, а workflow записывает SHA-тег в
@@ -164,34 +181,26 @@ Argo CD Application находится в namespace `argocd`, используе
 отдельного Deployment не выполняет hooks. Миграции должны сохранять совместимость
 с работающей предыдущей версией приложения при rolling update.
 
-Настройки демонстрационного запуска находятся в
-`kustomization/course-service/base/config.env`: mock-студент, Outbox выключен.
-Значения Secret имеют приоритет над ConfigMap. Для Keycloak или внешних исполнителей
-измените настройки и задайте адреса сервисов. HMAC-endpoint без секрета возвращает 503.
+В dev overlay включены mock-студент, Redis, Cache Aside, rate limiting, worker и Beat.
+В Secret `course-service-env` передайте `DATABASE_URL`, `CHECKS_BASE_URL` и
+`SIMILARITY_BASE_URL`. Для получения результатов добавьте два независимых секрета
+webhook. Значения Secret имеют приоритет над ConfigMap. HMAC-endpoint без секрета
+возвращает 503.
+Если HTTP-исполнители ещё не готовы, для первого запуска API задайте
+`OUTBOX_ENABLED=false` и установите ноль реплик worker и Beat в dev overlay.
+Кэш и rate limiting в этом режиме продолжают использовать Redis.
 Изменение ConfigMap автоматически меняет шаблон Pod; после изменения внешнего Secret
 нужна повторная полная синхронизация с выполнением миграций и перезапуск Pod.
 
-Для включения лабораторной в кластере используйте отдельный экземпляр Redis
-или существующий Redis, доступный из namespace `course-service`. Передайте
-`CELERY_BROKER_URL` и `REDIS_URL` через Secret `course-service-env`. Для доставки
-добавьте туда `CHECKS_BASE_URL` и `SIMILARITY_BASE_URL`. В GitOps-настройках
-включите `OUTBOX_ENABLED` с `OUTBOX_MODE=celery`, `CACHE_ENABLED` и
-`RATE_LIMIT_ENABLED`. Задайте число реплик в dev overlay:
-
-```yaml
-replicas:
-  - name: course-service-worker
-    count: 1
-  - name: course-service-beat
-    count: 1
-```
-
-Оба Deployment стартуют с нулём реплик до настройки Redis. Включайте только
-одну реплику Beat. Стратегия `Recreate` исключает наложение двух планировщиков
-при штатном обновлении Deployment. Worker можно масштабировать отдельно.
-Все компоненты используют тот же SHA-тег образа и тот же Secret, что и API.
-После настройки проверьте `kubectl kustomize` и выполните полную синхронизацию
-Argo CD, чтобы применить миграцию перед запуском компонентов.
+Dev overlay разворачивает Redis как внутренний ClusterIP в wave `-2` вместе
+с ConfigMap. NetworkPolicy разрешает порт Redis для API, worker и Beat.
+Миграции выполняются в wave `-1`, затем запускаются API, worker и один Beat.
+Команды хранятся в PostgreSQL Outbox. После перезапуска Redis кэш и счётчики
+заполняются заново, Beat возобновляет опрос Outbox. Стратегия `Recreate`
+исключает наложение двух планировщиков при штатном обновлении Deployment.
+Worker можно масштабировать отдельно. Все компоненты приложения используют
+один SHA-тег и Secret. Для первого деплоя дождитесь обновления SHA-тега в dev
+overlay после сборки и выполните полную синхронизацию Argo CD.
 
 ```bash
 kubectl -n course-service rollout restart deployment/course-service

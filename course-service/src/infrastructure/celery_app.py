@@ -54,11 +54,9 @@ class WorkerResources:
 
 def create_celery_app(settings: Settings) -> Celery:
     if not (settings.outbox_enabled and settings.outbox_mode == "celery"):
-        raise ValueError(
-            "Celery requires OUTBOX_ENABLED=true and OUTBOX_MODE=celery")
+        raise ValueError("Celery requires OUTBOX_ENABLED=true and OUTBOX_MODE=celery")
     assert settings.celery_broker_url is not None
-    app = Celery("course_service",
-                 broker=settings.celery_broker_url.get_secret_value())
+    app = Celery("course_service", broker=settings.celery_broker_url.get_secret_value())
     interval = settings.outbox_poll_interval_seconds
     app.conf.update(
         task_default_queue="course.outbox",
@@ -68,8 +66,7 @@ def create_celery_app(settings: Settings) -> Celery:
         worker_concurrency=settings.celery_worker_concurrency,
         worker_prefetch_multiplier=1,
         broker_connection_retry_on_startup=True,
-        broker_transport_options={
-            "global_keyprefix": f"{settings.redis_key_prefix}:celery:"},
+        broker_transport_options={"global_keyprefix": f"{settings.redis_key_prefix}:celery:"},
         beat_schedule={
             "process-outbox": {
                 "task": TASK_NAME,
@@ -90,11 +87,9 @@ def create_celery_app(settings: Settings) -> Celery:
         except DomainError as exc:
             if exc.code not in RETRYABLE_DATABASE_ERRORS:
                 raise
-            raise task.retry(exc=exc, countdown=2 **
-                             task.request.retries) from exc
+            raise task.retry(exc=exc, countdown=2**task.request.retries) from exc
         except TimeoutError as exc:
-            raise task.retry(exc=exc, countdown=2 **
-                             task.request.retries) from exc
+            raise task.retry(exc=exc, countdown=2**task.request.retries) from exc
 
     def close_worker(**_signal) -> None:
         nonlocal resources

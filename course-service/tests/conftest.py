@@ -22,6 +22,49 @@ from src.web.routers import ROUTERS
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--testcontainers",
+        action="store_true",
+        help="Start disposable PostgreSQL and Redis containers for integration tests",
+    )
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if {"pg_config", "redis_url", "upstream"}.intersection(item.fixturenames):
+            item.add_marker(pytest.mark.integration)
+
+
+@pytest.fixture(scope="session")
+def postgres_url(pytestconfig):
+    if pytestconfig.getoption("--testcontainers"):
+        from testcontainers.community.postgres import PostgresContainer
+
+        with PostgresContainer("postgres:17", dbname="course_service_test", driver="asyncpg") as db:
+            yield db.get_connection_url()
+    else:
+        yield (
+            os.getenv("TEST_DATABASE_URL")
+            or dotenv_values(ROOT / ".env").get("TEST_DATABASE_URL")
+            or "postgresql+asyncpg://course_test:course_test@127.0.0.1:5433/course_service_test"
+        )
+
+
+@pytest.fixture(scope="session")
+def redis_url(pytestconfig):
+    if pytestconfig.getoption("--testcontainers"):
+        from testcontainers.community.redis import RedisContainer
+
+        with RedisContainer("redis:7.4-alpine") as container:
+            host = container.get_container_host_ip()
+            port = container.get_exposed_port(6379)
+            yield f"redis://{host}:{port}/15"
+    else:
+        yield os.getenv("TEST_REDIS_URL")
+
+
 def migration_config(url, schema):
     config = Config(str(ROOT / "alembic.ini"))
     config.attributes.update(database_url=url, schema=schema)
@@ -29,12 +72,8 @@ def migration_config(url, schema):
 
 
 @pytest.fixture
-def pg_config():
-    url = (
-        os.getenv("TEST_DATABASE_URL")
-        or dotenv_values(ROOT / ".env").get("TEST_DATABASE_URL")
-        or "postgresql+asyncpg://course_test:course_test@127.0.0.1:5433/course_service_test"
-    )
+def pg_config(postgres_url):
+    url = postgres_url
     parsed = make_url(url)
     if parsed.drivername != "postgresql+asyncpg" or not (parsed.database or "").endswith("_test"):
         pytest.fail(

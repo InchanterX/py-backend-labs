@@ -48,8 +48,7 @@ class SqlRepository:
 
     async def find(self, *, for_update=False, **filters):
         statement = (
-            select(self.model).filter_by(
-                **filters).execution_options(populate_existing=True)
+            select(self.model).filter_by(**filters).execution_options(populate_existing=True)
         )
         if for_update:
             statement = statement.with_for_update()
@@ -92,8 +91,7 @@ class SqlOutboxRepository(SqlRepository):
                 m.OutboxMessage.published_at.is_(None),
                 m.OutboxMessage.stopped_at.is_(None),
                 m.OutboxMessage.next_attempt_at <= now,
-                (m.OutboxMessage.lease_until.is_(None) |
-                 (m.OutboxMessage.lease_until <= now)),
+                (m.OutboxMessage.lease_until.is_(None) | (m.OutboxMessage.lease_until <= now)),
             )
             .order_by(
                 m.OutboxMessage.next_attempt_at, m.OutboxMessage.created_at, m.OutboxMessage.id
@@ -201,8 +199,7 @@ class SqlUnitOfWork:
         await self.session.rollback()
 
     async def lock(self, name: str):
-        key = int.from_bytes(hashlib.sha256(name.encode()).digest()[
-                             :8], "big", signed=True)
+        key = int.from_bytes(hashlib.sha256(name.encode()).digest()[:8], "big", signed=True)
         await self.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
 
 
@@ -223,8 +220,7 @@ class Database:
         if null_pool:
             options["poolclass"] = NullPool
         else:
-            options.update(pool_size=pool_size,
-                           max_overflow=max_overflow, pool_pre_ping=True)
+            options.update(pool_size=pool_size, max_overflow=max_overflow, pool_pre_ping=True)
         self.engine = create_async_engine(url, **options)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
         self.lock_timeout_seconds = lock_timeout_seconds

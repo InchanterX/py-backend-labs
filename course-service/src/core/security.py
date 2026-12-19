@@ -1,12 +1,12 @@
-import jwt
 from functools import lru_cache
+
+import jwt
 
 
 @lru_cache
 def get_jwk_client():
     url = ""
-    jwk_client = jwt.PyJWKClient(
-        url, cache_jwk_set=True, lifespan=300, timeout=5)
+    jwk_client = jwt.PyJWKClient(url, cache_jwk_set=True, lifespan=300, timeout=5)
     return jwk_client
 
 
@@ -24,7 +24,9 @@ def verify_token(token: str) -> dict:
         algorithms=["HS256"],
         audience="https://example.com",
         issuer="https://example.com",
-        options={"require": ["realm_access", "sub", "exp"], }
+        options={
+            "require": ["realm_access", "sub", "exp"],
+        },
     )
 
     return payload

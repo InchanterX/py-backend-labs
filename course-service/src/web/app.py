@@ -26,8 +26,7 @@ def create_app(settings, routers, **params):
     app.add_exception_handler(RequestValidationError, validation_error)
     for router in routers:
         protected = any(
-            route.path != "/api/v1/health" and not route.path.startswith(
-                "/api/v1/webhooks/")
+            route.path != "/api/v1/health" and not route.path.startswith("/api/v1/webhooks/")
             for route in router.routes
         )
         if protected:

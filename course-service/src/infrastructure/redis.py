@@ -49,8 +49,7 @@ class RedisCourseListCache:
                 value = await self.client.get(self.prefix + key)
             return Courses.model_validate_json(value) if value is not None else None
         except (RedisError, TimeoutError, ValidationError) as exc:
-            logger.debug("Course cache read skipped type=%s",
-                         type(exc).__name__)
+            logger.debug("Course cache read skipped type=%s", type(exc).__name__)
             return None
 
     async def put(self, key: str, page: Courses) -> None:
@@ -58,8 +57,7 @@ class RedisCourseListCache:
             async with asyncio.timeout(self.timeout):
                 await self.client.set(self.prefix + key, page.model_dump_json(), ex=self.ttl)
         except (RedisError, TimeoutError) as exc:
-            logger.debug("Course cache write skipped type=%s",
-                         type(exc).__name__)
+            logger.debug("Course cache write skipped type=%s", type(exc).__name__)
 
 
 class RedisRateLimiter:

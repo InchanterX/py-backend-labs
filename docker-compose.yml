@@ -1,0 +1,82 @@
+x-application: &application
+  image: course-service/${LAB_SURNAME:-course-service}:20261219
+  build:
+    context: ./course-service
+  env_file:
+    - path: .env
+      required: false
+  environment: &application-env
+    AUTH_PROVIDER: mock
+    DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://course_service:${POSTGRES_PASSWORD:-course_service}@postgres:5432/course_service}
+    CACHE_ENABLED: "true"
+    RATE_LIMIT_ENABLED: "true"
+    REDIS_URL: redis://redis:6379/1
+    CELERY_BROKER_URL: redis://redis:6379/0
+    OUTBOX_MODE: celery
+    OUTBOX_ENABLED: "false"
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: course_service
+      POSTGRES_USER: course_service
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-course_service}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "course_service", "-d", "course_service"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *application
+    entrypoint: ["python", "-m", "alembic"]
+    command: ["upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  course-service:
+    <<: *application
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on: &application-depends
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *application
+    profiles: [outbox]
+    environment: &outbox-env
+      <<: *application-env
+      OUTBOX_ENABLED: "true"
+    command: ["celery", "-A", "src.infrastructure.celery_entry:app", "worker", "--loglevel=INFO"]
+    depends_on: *application-depends
+
+  beat:
+    <<: *application
+    profiles: [outbox]
+    environment: *outbox-env
+    command:
+      - celery
+      - -A
+      - src.infrastructure.celery_entry:app
+      - beat
+      - --loglevel=INFO
+      - --schedule=/tmp/celerybeat-schedule
+    depends_on: *application-depends
+
+volumes:
+  postgres-data:
