@@ -1,13 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: course-service-redis
-  annotations:
-    argocd.argoproj.io/sync-wave: "-2"
+  name: course-stack-redis
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: course-service-redis
+    app.kubernetes.io/name: course-stack-redis
   ports:
     - name: redis
       port: 6379
@@ -16,20 +14,18 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: course-service-redis
-  annotations:
-    argocd.argoproj.io/sync-wave: "-2"
+  name: course-stack-redis
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: course-service-redis
+      app.kubernetes.io/name: course-stack-redis
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: course-service-redis
+        app.kubernetes.io/name: course-stack-redis
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -81,13 +77,11 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: course-service-redis
-  annotations:
-    argocd.argoproj.io/sync-wave: "-2"
+  name: course-stack-redis
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: course-service-redis
+      app.kubernetes.io/name: course-stack-redis
   policyTypes: [Ingress]
   ingress:
     - from:
@@ -95,7 +89,7 @@ spec:
             matchExpressions:
               - key: app.kubernetes.io/name
                 operator: In
-                values: [course-service, course-service-worker, course-service-beat]
+                values: [course-service, course-service-worker, course-service-beat, course-service-migrate]
       ports:
         - protocol: TCP
           port: 6379

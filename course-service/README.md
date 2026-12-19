@@ -91,9 +91,10 @@ SQL-запросов к данным списка в трёх режимах. Б
 `COUNT` и выборку страницы. Первый запрос с кэшем дополнительно читает версию.
 На попадании выполняется только чтение версии, а страница приходит из Redis.
 
-CI выполняет юнит-тесты и интеграционные тесты в отдельных заданиях. Интеграционное
-задание поднимает PostgreSQL и Redis через Testcontainers, а перед сборкой образа
-проверяет общее покрытие обеих групп. Из каталога `course-service` их можно
+CI выполняет юнит-тесты и интеграционные тесты параллельно на отдельных runner’ах.
+Интеграционное задание поднимает PostgreSQL и Redis через Testcontainers.
+Отдельное задание проверяет общее покрытие обеих групп перед сборкой образа.
+Из каталога `course-service` тесты можно
 запустить по отдельности:
 
 ```bash
@@ -152,38 +153,52 @@ push в этот проект. GitHub Actions также нужны права �
 `kustomization/course-service/overlays/dev/kustomization.yaml` отдельным коммитом.
 Argo CD использует этот тег. Изменение только dev-тега не запускает сборку повторно.
 
-Перед первым развёртыванием:
+Родительское приложение `course-stack` управляет тремя дочерними приложениями.
+PostgreSQL и Redis синхронизируются параллельно в wave `-2`. После их перехода
+в `Synced` и `Healthy` Argo CD создаёт приложение сервиса в wave `0`.
+В приложении сервиса ConfigMap применяется в wave `-2`, Alembic Job в `-1`,
+API, Celery worker, Beat, Service и HTTPRoute в `0`. Job также проверяет доступность
+обеих баз перед миграциями при самостоятельной синхронизации приложения сервиса.
 
-1. Настройте GitHub Secrets, запустите workflow и дождитесь публикации образа
-   и замены `newTag: bootstrap` на `sha-...` в dev-overlay.
-2. Подготовьте PostgreSQL: базу `course_service` и пользователя с правом
-   создавать/изменять таблицы. База должна быть доступна из namespace
-   `course-service`. PostgreSQL этими манифестами не разворачивается.
-3. Создайте namespace и Secret с настройками приложения. Команды ниже выполняются из корня репозитория.
-   Файл `/secure/course-service.env` хранится вне Git и должен содержать как минимум
-   `DATABASE_URL=postgresql+asyncpg://USER:PASSWORD@DB_HOST:5432/course_service`.
-   При необходимости добавьте туда HMAC-секреты и настройки Keycloak.
+Перед первым развёртыванием настройте Harbor и дождитесь актуального SHA в
+dev overlay. В кластере нужны установленный Argo CD, готовый Gateway и StorageClass
+по умолчанию для PVC PostgreSQL на 5 GiB. Проверьте, что при использовании внешнего
+инсталлятора Argo CD настройка health check дочерних Application попадает в его
+исходный `argocd-cm`.
+
+Создайте два env-файла вне Git. В `/secure/course-postgres.env` укажите
+`POSTGRES_PASSWORD` для администратора и `POSTGRES_APP_PASSWORD` для роли приложения.
+В `/secure/course-service.env` укажите
+`DATABASE_URL=postgresql+asyncpg://course_service:URL_ENCODED_PASSWORD@course-service-postgres:5432/course_service`.
+Пароль в URL должен совпадать с `POSTGRES_APP_PASSWORD` после URL-декодирования.
+PostgreSQL при первом запуске на пустом PVC создаёт базу `course_service`
+и отдельную роль-владельца без прав суперпользователя. Данные остаются на PVC
+при перезапуске Pod. При ротации пароля
+на существующем PVC обновите роль в PostgreSQL и соответствующие поля Secret.
 
 ```bash
 kubectl create namespace course-service --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n course-service create secret generic course-postgres-env \
+  --from-env-file=/secure/course-postgres.env --dry-run=client -o yaml | kubectl apply -f -
 kubectl -n course-service create secret generic course-service-env \
   --from-env-file=/secure/course-service.env --dry-run=client -o yaml | kubectl apply -f -
-kubectl kustomize kustomization/course-service/overlays/dev
+kubectl -n argocd patch configmap argocd-cm --type merge --patch-file argocd/application-health.patch.yaml
 kubectl apply -f argocd/course-service.yaml
 ```
 
 Argo CD Application находится в namespace `argocd`, использует проект `default`,
 ветку `main` и текущий кластер. Для приватного репозитория настройте доступ Argo CD
 к GitHub отдельно. Автоматическая синхронизация, self-heal и prune включены.
-Порядок полной синхронизации: ConfigMap → migration Job → Deployment и Service.
+Патч `argocd-cm` добавляет проверку готовности дочерних Application, чтобы родитель
+дожидался завершения их синхронизации перед следующей волной.
 Миграции используют тот же SHA-образ и Secret; при ошибке миграции новый Deployment
 не применяется. Используйте полную синхронизацию приложения: selective sync
 отдельного Deployment не выполняет hooks. Миграции должны сохранять совместимость
 с работающей предыдущей версией приложения при rolling update.
 
-В dev overlay включены mock-студент, Redis, Cache Aside, rate limiting, worker и Beat.
-В Secret `course-service-env` передайте `DATABASE_URL`, `CHECKS_BASE_URL` и
-`SIMILARITY_BASE_URL`. Для получения результатов добавьте два независимых секрета
+В dev overlay включены mock-студент, Cache Aside, rate limiting, worker и Beat.
+Для доставки команд добавьте в `course-service-env` адреса HTTP-исполнителей
+`CHECKS_BASE_URL` и `SIMILARITY_BASE_URL`. Для получения результатов добавьте два независимых секрета
 webhook. Значения Secret имеют приоритет над ConfigMap. HMAC-endpoint без секрета
 возвращает 503.
 Если HTTP-исполнители ещё не готовы, для первого запуска API задайте
@@ -192,15 +207,21 @@ webhook. Значения Secret имеют приоритет над ConfigMap.
 Изменение ConfigMap автоматически меняет шаблон Pod; после изменения внешнего Secret
 нужна повторная полная синхронизация с выполнением миграций и перезапуск Pod.
 
-Dev overlay разворачивает Redis как внутренний ClusterIP в wave `-2` вместе
-с ConfigMap. NetworkPolicy разрешает порт Redis для API, worker и Beat.
-Миграции выполняются в wave `-1`, затем запускаются API, worker и один Beat.
-Команды хранятся в PostgreSQL Outbox. После перезапуска Redis кэш и счётчики
+У баз есть только внутренние Service. NetworkPolicy разрешает доступ с нужных
+компонентов, включая Job миграций. Команды хранятся в PostgreSQL Outbox.
+После перезапуска Redis кэш и счётчики
 заполняются заново, Beat возобновляет опрос Outbox. Стратегия `Recreate`
 исключает наложение двух планировщиков при штатном обновлении Deployment.
 Worker можно масштабировать отдельно. Все компоненты приложения используют
-один SHA-тег и Secret. Для первого деплоя дождитесь обновления SHA-тега в dev
-overlay после сборки и выполните полную синхронизацию Argo CD.
+один SHA-тег и Secret.
+
+Если сервис уже работает со старой PostgreSQL, переключение `DATABASE_URL` на
+новую базу требует предварительного переноса нужных данных. При переходе со
+старого манифеста дочернее приложение сохраняет имя `course-service`. Redis
+переходит под управление отдельного Application и получает DNS `course-stack-redis`.
+Уберите старые переопределения `REDIS_URL` и `CELERY_BROKER_URL` из Secret,
+чтобы API и Celery использовали эту конфигурацию. При переключении Beat подхватит
+команды из PostgreSQL Outbox, а кэш и счётчики Redis наполнятся заново.
 
 ```bash
 kubectl -n course-service rollout restart deployment/course-service

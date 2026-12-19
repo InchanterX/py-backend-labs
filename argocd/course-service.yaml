@@ -1,23 +1,22 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: course-service
+  name: course-stack
   namespace: argocd
 spec:
   project: default
   source:
     repoURL: https://github.com/InchanterX/py-backend-labs.git
     targetRevision: main
-    path: kustomization/course-service/overlays/dev
+    path: argocd/apps
   destination:
     server: https://kubernetes.default.svc
-    namespace: course-service
+    namespace: argocd
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
       - PruneLast=true
     retry:
       limit: 3

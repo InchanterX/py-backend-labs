@@ -62,18 +62,20 @@ jobs:
           --cov-report= --cov-fail-under=0 -p no:cacheprovider
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: unit-coverage
+          name: test-coverage-unit
           path: course-service/coverage.unit
           if-no-files-found: error
       - name: Validate deployment manifests
         working-directory: .
         run: |
           docker compose --profile outbox config --quiet
-          kubectl kustomize kustomization/course-service/overlays/dev > /tmp/course-service.yaml
+          for path in argocd/apps kustomization/postgres kustomization/redis kustomization/course-service/overlays/dev; do
+            kubectl kustomize "$path" > /dev/null
+          done
 
   integration:
-    name: Integration tests and combined coverage
-    needs: unit
+    name: Integration tests
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -97,17 +99,42 @@ jobs:
           uv run --locked pytest -o addopts= -q -m integration --testcontainers
           --ignore=tests/test_task_receiver.py --cov=src --cov-branch
           --cov-report= --cov-fail-under=0 -p no:cacheprovider
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-coverage-integration
+          path: course-service/coverage.integration
+          if-no-files-found: error
+
+  coverage:
+    name: Combined coverage
+    needs: [unit, integration]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: course-service
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.12.17'
+          python-version: '3.13'
+          enable-cache: true
+          cache-dependency-glob: course-service/uv.lock
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: unit-coverage
+          pattern: test-coverage-*
+          merge-multiple: true
           path: course-service
       - name: Enforce combined coverage
         run: |
-          uv run --locked coverage combine coverage.unit coverage.integration
-          uv run --locked coverage report
+          uv run --locked --only-group test coverage combine coverage.unit coverage.integration
+          uv run --locked --only-group test coverage report
 
   build:
-    needs: integration
+    needs: coverage
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

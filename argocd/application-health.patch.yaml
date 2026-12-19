@@ -1,0 +1,22 @@
+data:
+  resource.customizations.health.argoproj.io_Application: |
+    local health = {status = "Progressing", message = "Waiting for the child Application"}
+    local status = obj.status
+    if status == nil then
+      return health
+    end
+    for _, condition in ipairs(status.conditions or {}) do
+      if condition.type == "InvalidSpecError" or condition.type == "ComparisonError" or
+         condition.type == "SyncError" then
+        return {status = "Degraded", message = condition.message or condition.type}
+      end
+    end
+    if status.health ~= nil and status.health.status ~= nil then
+      if status.health.status ~= "Healthy" then
+        return {status = status.health.status, message = status.health.message or ""}
+      end
+      if status.sync ~= nil and status.sync.status == "Synced" then
+        return {status = "Healthy", message = status.health.message or ""}
+      end
+    end
+    return health

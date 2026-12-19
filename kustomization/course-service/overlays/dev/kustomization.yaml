@@ -4,7 +4,8 @@ namespace: course-service
 resources:
   - ../../base
   - httproute.yaml
-  - redis.yaml
+patches:
+  - path: wait-for-databases.yaml
 configMapGenerator:
   - name: course-service-config
     behavior: merge
@@ -12,8 +13,8 @@ configMapGenerator:
       - OUTBOX_ENABLED=true
       - CACHE_ENABLED=true
       - RATE_LIMIT_ENABLED=true
-      - CELERY_BROKER_URL=redis://course-service-redis:6379/0
-      - REDIS_URL=redis://course-service-redis:6379/1
+      - CELERY_BROKER_URL=redis://course-stack-redis:6379/0
+      - REDIS_URL=redis://course-stack-redis:6379/1
 replicas:
   - name: course-service-worker
     count: 1
